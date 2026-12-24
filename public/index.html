@@ -19,68 +19,37 @@
   </head>
   <body>
     <!-- Хедер -->
-    <header class="site-header" id="header" data-header>
-      <div class="site-header__bar">
-        <a
-          class="site-header__brand"
-          href="/"
-          aria-label="Главная — Баран и бисер"
-        >
-          <img
-            class="site-header__logo"
-            src="/site/img/baran_i_biser_logo.svg"
-            width="945"
-            height="534"
-            alt="Баран и бисер"
-          />
-          <span class="site-header__brand-name"
-            >Ресторан<span>«Баран и бисер»</span></span
-          >
+  <header class="site-header" id="header" data-header>
+    <div class="site-header__bar">
+      <a class="site-header__brand" href="/" aria-label="Главная — Баран и бисер">
+        <img class="site-header__logo" src="/site/img/baran_i_biser_logo.svg" width="945" height="534" alt="Баран и бисер">
+        <span class="site-header__brand-name">Ресторан<span>«Баран и бисер»</span></span>
+      </a>
+      <nav class="site-header__navigation" id="header-navigation" aria-label="Основная навигация" data-header-nav>
+        <ul>
+          <li><a href="#about">О ресторане</a></li>
+          <li><a href="#events">Афиша</a></li>
+          <li><a href="#promotions">Акции</a></li>
+          <li><a href="#news">Новости</a></li>
+          <li><a href="#gastronomy">Гастрономия</a></li>
+          <li><a href="#contacts">Контакты</a></li>
+        </ul>
+      </nav>
+      <div class="site-header__controls">
+        <a class="button button--primary site-header__booking" href="#booking">
+          <span class="site-header__booking-full">Забронировать стол</span>
+          <span class="site-header__booking-short">Бронь стола</span>
         </a>
-        <nav
-          class="site-header__navigation"
-          id="header-navigation"
-          aria-label="Основная навигация"
-          data-header-nav
-        >
-          <ul>
-            <li><a href="#about">О ресторане</a></li>
-            <li><a href="#events">Афиша</a></li>
-            <li><a href="#promotions">Акции</a></li>
-            <li><a href="#news">Новости</a></li>
-            <li><a href="#gastronomy">Гастрономия</a></li>
-            <li><a href="#contacts">Контакты</a></li>
-          </ul>
-        </nav>
-        <div class="site-header__controls">
-          <a
-            class="button button--primary site-header__booking"
-            href="#booking"
-          >
-            <span class="site-header__booking-full">Забронировать стол</span>
-            <span class="site-header__booking-short">Бронь стола</span>
-          </a>
-          <div class="site-header__languages" aria-label="Выбор языка">
-            <a href="/" lang="ru" hreflang="ru" aria-current="page">RU</a
-            ><span aria-hidden="true">/</span
-            ><a href="/en/" lang="en" hreflang="en">EN</a>
-          </div>
-          <button
-            class="site-header__toggle"
-            type="button"
-            aria-expanded="false"
-            aria-controls="header-navigation"
-            aria-label="Открыть навигацию"
-            data-header-toggle
-            data-label-open="Открыть навигацию"
-            data-label-close="Закрыть навигацию"
-          >
-            <span aria-hidden="true"></span><span aria-hidden="true"></span
-            ><span aria-hidden="true"></span>
-          </button>
+        <div class="site-header__languages" aria-label="Выбор языка">
+          <a href="/" lang="ru" hreflang="ru" aria-current="page">RU</a><span aria-hidden="true">/</span><a href="/en/" lang="en" hreflang="en">EN</a>
         </div>
+        <button class="site-header__toggle" type="button" aria-expanded="false" aria-controls="header-navigation" aria-label="Открыть навигацию" data-header-toggle data-label-open="Открыть навигацию" data-label-close="Закрыть навигацию">
+          <span aria-hidden="true"></span><span aria-hidden="true"></span><span aria-hidden="true"></span>
+        </button>
       </div>
-    </header>
+    </div>
+  </header>
+  <!-- Конец хедера -->
 
     <main>
       <!-- хиро -->
@@ -363,7 +332,6 @@
         <p>Раздел пока в разработке.</p>
         <a class="draft-section__back" href="#hero">Вернуться к началу</a>
       </section>
-      
     </main>
     <footer id="footer"></footer>
 
