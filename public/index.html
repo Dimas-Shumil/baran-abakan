@@ -1,0 +1,372 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex,nofollow" />
+    <meta name="description" content="Баран и бисер — Казан-мангал" />
+    <title>Баран и бисер — Казан-мангал</title>
+    <link rel="alternate" hreflang="ru" href="/" />
+    <link rel="alternate" hreflang="en" href="/en/" />
+    <link
+      rel="preload"
+      href="/site/fonts/cormorant-garamond-regular.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+    <link rel="stylesheet" href="/site/css/main.min.css" />
+  </head>
+  <body>
+    <!-- Хедер -->
+    <header class="site-header" id="header" data-header>
+      <div class="site-header__bar">
+        <a
+          class="site-header__brand"
+          href="/"
+          aria-label="Главная — Баран и бисер"
+        >
+          <img
+            class="site-header__logo"
+            src="/site/img/baran_i_biser_logo.svg"
+            width="945"
+            height="534"
+            alt="Баран и бисер"
+          />
+          <span class="site-header__brand-name"
+            >Ресторан<span>«Баран и бисер»</span></span
+          >
+        </a>
+        <nav
+          class="site-header__navigation"
+          id="header-navigation"
+          aria-label="Основная навигация"
+          data-header-nav
+        >
+          <ul>
+            <li><a href="#about">О ресторане</a></li>
+            <li><a href="#events">Афиша</a></li>
+            <li><a href="#promotions">Акции</a></li>
+            <li><a href="#news">Новости</a></li>
+            <li><a href="#gastronomy">Гастрономия</a></li>
+            <li><a href="#contacts">Контакты</a></li>
+          </ul>
+        </nav>
+        <div class="site-header__controls">
+          <a
+            class="button button--primary site-header__booking"
+            href="#booking"
+          >
+            <span class="site-header__booking-full">Забронировать стол</span>
+            <span class="site-header__booking-short">Бронь стола</span>
+          </a>
+          <div class="site-header__languages" aria-label="Выбор языка">
+            <a href="/" lang="ru" hreflang="ru" aria-current="page">RU</a
+            ><span aria-hidden="true">/</span
+            ><a href="/en/" lang="en" hreflang="en">EN</a>
+          </div>
+          <button
+            class="site-header__toggle"
+            type="button"
+            aria-expanded="false"
+            aria-controls="header-navigation"
+            aria-label="Открыть навигацию"
+            data-header-toggle
+            data-label-open="Открыть навигацию"
+            data-label-close="Закрыть навигацию"
+          >
+            <span aria-hidden="true"></span><span aria-hidden="true"></span
+            ><span aria-hidden="true"></span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main>
+      <!-- хиро -->
+      <section class="hero" id="hero" aria-labelledby="hero-title">
+        <picture class="hero__visual" aria-hidden="true">
+          <source
+            media="(max-width: 600px) and (orientation: portrait)"
+            srcset="/site/img/hero-mobile.webp"
+          />
+          <source
+            media="(max-width: 1024px) and (orientation: portrait)"
+            srcset="/site/img/hero-tablet.webp"
+          />
+          <source
+            media="(max-width: 1600px)"
+            srcset="/site/img/hero-1420.webp"
+          />
+          <source
+            media="(max-width: 2150px) and (min-aspect-ratio: 2/1)"
+            srcset="/site/img/hero-1920-wide.webp"
+          />
+          <source
+            media="(max-width: 2150px)"
+            srcset="/site/img/hero-1920.webp"
+          />
+          <source
+            media="(max-width: 2850px)"
+            srcset="/site/img/hero-2440.webp"
+          />
+          <img
+            class="hero__image"
+            src="/site/img/hero-3480.webp"
+            alt=""
+            width="3480"
+            height="1440"
+            fetchpriority="high"
+            decoding="async"
+          />
+        </picture>
+
+        <div class="hero__content">
+          <p class="hero__kicker">Казан-мангал</p>
+
+          <h1 class="hero__title" id="hero-title">Баран и бисер</h1>
+
+          <div class="hero__actions">
+            <a href="#booking" class="button button--primary"
+              >Забронировать стол</a
+            >
+            <button
+              type="button"
+              class="button button--outline"
+              data-menu-preview
+            >
+              Меню
+            </button>
+          </div>
+
+          <p class="hero__notice" role="status" hidden data-menu-notice>
+            Ссылка на меню будет добавлена после согласования.
+          </p>
+        </div>
+
+        <aside
+          class="hero-event"
+          data-hero-event
+          hidden
+          aria-label="Демонстрационное мероприятие"
+        >
+          <div class="hero-event__intro">
+            <p class="hero-event__eyebrow">До ближайшего мероприятия · демо</p>
+            <p class="hero-event__title" data-event-title></p>
+          </div>
+          <div class="hero-event__clock" role="timer" aria-live="off">
+            <div class="hero-event__numbers" aria-hidden="true">
+              <span data-days>00</span><span>:</span><span data-hours>00</span
+              ><span>:</span><span data-minutes>00</span>
+            </div>
+            <div class="hero-event__units">
+              <span>дни</span><span>часы</span><span>минуты</span>
+            </div>
+          </div>
+          <a class="hero-event__details" href="#events">Подробнее</a>
+        </aside>
+      </section>
+
+      <!-- о ресторане -->
+      <section
+        class="about"
+        id="about"
+        aria-labelledby="about-title"
+        data-scroll-palette
+      >
+        <div class="about__inner">
+          <h2 class="about__title" id="about-title">
+            Вкус настоящего Востока в самом сердце города
+          </h2>
+          <div class="about__copy">
+            <p class="about__lead">
+              «Баран и бисер» — место, где время замедляется, а каждый гость
+              становится дорогим другом. Мы объединили лучшие кулинарные
+              традиции Кавказа и Средней Азии, чтобы создать пространство для
+              душевных встреч, семейных ужинов и тёплых праздников.
+            </p>
+            <p class="about__intro">
+              В основе нашей кухни — честные продукты, ароматные специи и живой
+              огонь:
+            </p>
+            <button
+              type="button"
+              class="about__toggle"
+              data-about-toggle
+              aria-controls="about-details"
+              aria-expanded="true"
+              data-label-open="Подробнее"
+              data-label-close="Свернуть"
+              hidden
+            >
+              Подробнее
+            </button>
+            <div class="about__details" id="about-details" data-about-details>
+              <div class="about__details-inner">
+                <ul class="about__features">
+                  <li>
+                    <strong>Казан и мангал.</strong> Сочные шашлыки, нежный
+                    люля-кебаб, рассыпчатый плов по старинным рецептам и
+                    наваристые супы, которые томятся часами.
+                  </li>
+                  <li>
+                    <strong>Свежая выпечка.</strong> Пышные лепёшки из тандыра,
+                    румяные хачапури и хинкали ручной лепки, которые подаются с
+                    пылу с жару.
+                  </li>
+                  <li>
+                    <strong>Уют без лишнего пафоса.</strong> Мягкий свет,
+                    колоритные детали интерьера, внимательный сервис и
+                    атмосфера, в которой одинаково комфортно провести деловой
+                    обед или собраться большой компанией за одним столом.
+                  </li>
+                </ul>
+                <p class="about__closing">
+                  Приходите за вкусом, оставайтесь ради эмоций.
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- блок с горизонтапльным разностороннем скроллом -->
+        <!-- верх -->
+        <div class="about__mosaic" data-photo-mosaic>
+          <div class="about__row about__row--top">
+            <div class="about__track" data-photo-track>
+              <div class="about__photo-group" data-photo-group>
+                <figure class="about__photo">
+                  <img
+                    src="/site/img/restaurant-details.webp"
+                    width="1156"
+                    height="2048"
+                    loading="lazy"
+                    decoding="async"
+                    alt="Керамика и декоративные фигурки на полках"
+                  />
+                </figure>
+                <figure class="about__photo">
+                  <img
+                    src="/site/img/restaurant-hall-bar.webp"
+                    width="1170"
+                    height="2036"
+                    loading="lazy"
+                    decoding="async"
+                    alt="Столики у бара и медные светильники"
+                  />
+                </figure>
+                <figure class="about__photo">
+                  <img
+                    src="/site/img/restaurant-about.webp"
+                    width="1170"
+                    height="1752"
+                    loading="lazy"
+                    decoding="async"
+                    alt="Уютный столик у полок с восточной керамикой в ресторане"
+                  />
+                </figure>
+              </div>
+            </div>
+          </div>
+
+          <!-- низ -->
+          <div class="about__row about__row--bottom">
+            <div class="about__track" data-photo-track>
+              <div class="about__photo-group" data-photo-group>
+                <figure class="about__photo">
+                  <img
+                    src="/site/img/restaurant-hall.webp"
+                    width="1170"
+                    height="2036"
+                    loading="lazy"
+                    decoding="async"
+                    alt="Зал с мягкими креслами и восточными орнаментами"
+                  />
+                </figure>
+                <figure class="about__photo">
+                  <img
+                    src="/site/img/restaurant-holiday.webp"
+                    width="1170"
+                    height="1396"
+                    loading="lazy"
+                    decoding="async"
+                    alt="Баран у новогодней ёлки"
+                  />
+                </figure>
+              </div>
+            </div>
+          </div>
+          <button
+            type="button"
+            class="about__motion-toggle"
+            data-photo-pause
+            data-label-pause="Пауза"
+            data-label-resume="Продолжить"
+            hidden
+          >
+            Пауза
+          </button>
+        </div>
+      </section>
+
+      <!-- афиша -->
+      <section
+        class="events"
+        id="events"
+        aria-labelledby="events-title"
+        data-events-preview
+      >
+        <div class="events__inner">
+          <div class="events__heading">
+            <h2 class="events__title" id="events-title">Афиша</h2>
+            <a class="events__all" href="/events">Все мероприятия</a>
+          </div>
+          <div
+            class="events__grid swipe-track"
+            data-events-grid
+            data-lenis-prevent-horizontal
+            tabindex="0"
+            role="region"
+            aria-label="Ближайшие мероприятия"
+          ></div>
+          <p data-events-empty class="events__empty" hidden>
+            Пока нет ближайших мероприятий.
+          </p>
+        </div>
+      </section>
+
+      <section class="draft-section" id="promotions" tabindex="-1">
+        <h2>Акции</h2>
+        <p>Раздел пока в разработке.</p>
+        <a class="draft-section__back" href="#hero">Вернуться к началу</a>
+      </section>
+      <section class="draft-section" id="news" tabindex="-1">
+        <h2>Новости</h2>
+        <p>Раздел пока в разработке.</p>
+        <a class="draft-section__back" href="#hero">Вернуться к началу</a>
+      </section>
+      <section class="draft-section" id="gastronomy" tabindex="-1">
+        <h2>Гастрономия</h2>
+        <p>Раздел пока в разработке.</p>
+        <a class="draft-section__back" href="#hero">Вернуться к началу</a>
+      </section>
+      <section class="draft-section" id="booking" tabindex="-1">
+        <h2>Бронирование</h2>
+        <p>
+          Интерактивная схема зала и форма будут добавлены на этапе вёрстки
+          бронирования. Реальные заявки не принимаются.
+        </p>
+        <a class="draft-section__back" href="#hero">Вернуться к началу</a>
+      </section>
+      <section class="draft-section" id="contacts" tabindex="-1">
+        <h2>Контакты</h2>
+        <p>Раздел пока в разработке.</p>
+        <a class="draft-section__back" href="#hero">Вернуться к началу</a>
+      </section>
+      
+    </main>
+    <footer id="footer"></footer>
+
+    <script type="module" src="/site/scripts/main.js"></script>
+  </body>
+</html>

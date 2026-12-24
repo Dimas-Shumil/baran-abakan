@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex,nofollow">
+  <meta name="description" content="Baran & Biser — Kazan & grill">
+  <title>Baran & Biser — Kazan & grill</title>
+  <link rel="alternate" hreflang="ru" href="/">
+  <link rel="alternate" hreflang="en" href="/en/">
+  <link rel="preload" href="/site/fonts/cormorant-garamond-regular.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/site/css/main.min.css">
+  <script type="module" src="/site/scripts/main.js"></script>
+</head>
+<body>
+  <!-- Хедер -->
+  <header class="site-header" id="header" data-header>
+    <div class="site-header__bar">
+      <a class="site-header__brand" href="/en/" aria-label="Baran &amp; Biser home">
+        <img class="site-header__logo" src="/site/img/baran_i_biser_logo.svg" width="945" height="534" alt="Baran &amp; Biser">
+        <span class="site-header__brand-name">Restaurant<span>Baran &amp; Biser</span></span>
+      </a>
+      <nav class="site-header__navigation" id="header-navigation" aria-label="Main navigation" data-header-nav>
+        <ul>
+          <li><a href="#about">About</a></li>
+          <li><a href="#events">Events</a></li>
+          <li><a href="#promotions">Offers</a></li>
+          <li><a href="#news">News</a></li>
+          <li><a href="#gastronomy">Cuisine</a></li>
+          <li><a href="#contacts">Contacts</a></li>
+        </ul>
+      </nav>
+      <div class="site-header__controls">
+        <a class="button button--primary site-header__booking" href="#booking">
+          <span class="site-header__booking-full">Book a table</span>
+          <span class="site-header__booking-short">Book table</span>
+        </a>
+        <div class="site-header__languages" aria-label="Language">
+          <a href="/" lang="ru" hreflang="ru">RU</a><span aria-hidden="true">/</span><a href="/en/" lang="en" hreflang="en" aria-current="page">EN</a>
+        </div>
+        <button class="site-header__toggle" type="button" aria-expanded="false" aria-controls="header-navigation" aria-label="Open navigation" data-header-toggle data-label-open="Open navigation" data-label-close="Close navigation">
+          <span aria-hidden="true"></span><span aria-hidden="true"></span><span aria-hidden="true"></span>
+        </button>
+      </div>
+    </div>
+  </header>
+  <!-- Конец хедера -->
+  <main>
+    <section class="hero" id="hero" aria-labelledby="hero-title">
+      <picture class="hero__visual" aria-hidden="true">
+        <source media="(max-width: 600px) and (orientation: portrait)" srcset="/site/img/hero-mobile.webp">
+        <source media="(max-width: 1024px) and (orientation: portrait)" srcset="/site/img/hero-tablet.webp">
+        <source media="(max-width: 1600px)" srcset="/site/img/hero-1420.webp">
+        <source media="(max-width: 2150px) and (min-aspect-ratio: 2/1)" srcset="/site/img/hero-1920-wide.webp">
+        <source media="(max-width: 2150px)" srcset="/site/img/hero-1920.webp">
+        <source media="(max-width: 2850px)" srcset="/site/img/hero-2440.webp">
+        <img class="hero__image" src="/site/img/hero-3480.webp" alt="" width="3480" height="1440" fetchpriority="high" decoding="async">
+      </picture>
+      <div class="hero__content">
+        <p class="hero__kicker">Kazan & grill</p>
+        <h1 class="hero__title" id="hero-title">Baran & Biser</h1>
+        <div class="hero__actions">
+          <a href="#booking" class="button button--primary">Book a table</a>
+          <button type="button" class="button button--outline" data-menu-preview>Menu</button>
+        </div>
+        <p class="hero__notice" role="status" hidden data-menu-notice>The menu link will be added after approval.</p>
+      </div>
+      <aside class="hero-event" data-hero-event hidden aria-label="Demo event">
+        <div class="hero-event__intro">
+          <p class="hero-event__eyebrow">Until the next event · demo</p>
+          <p class="hero-event__title" data-event-title></p>
+        </div>
+        <div class="hero-event__clock" role="timer" aria-live="off">
+          <div class="hero-event__numbers" aria-hidden="true">
+            <span data-days>00</span><span>:</span><span data-hours>00</span><span>:</span><span data-minutes>00</span>
+          </div>
+          <div class="hero-event__units">
+            <span>days</span><span>hours</span><span>minutes</span>
+          </div>
+        </div>
+        <a class="hero-event__details" href="#events">Learn more</a>
+      </aside>
+    </section>
+    <section class="about" id="about" aria-labelledby="about-title" data-scroll-palette>
+      <div class="about__inner">
+        <h2 class="about__title" id="about-title">The true taste of the East in the heart of the city</h2>
+        <div class="about__copy">
+          <p class="about__lead">Baran & Biser is a place where time slows down and every guest becomes a dear friend. We have brought together the finest culinary traditions of the Caucasus and Central Asia to create a space for heartfelt gatherings, family dinners and warm celebrations.</p>
+          <p class="about__intro">Our cuisine is built on honest ingredients, fragrant spices and open fire:</p>
+          <button type="button" class="about__toggle" data-about-toggle aria-controls="about-details" aria-expanded="true" data-label-open="Read more" data-label-close="Show less" hidden>Read more</button>
+          <div class="about__details" id="about-details" data-about-details>
+            <div class="about__details-inner">
+              <ul class="about__features">
+                  <li><strong>Kazan and mangal.</strong> Juicy skewers, tender lula kebab, fluffy pilaf prepared to time-honoured recipes, and rich soups simmered for hours.</li>
+                  <li><strong>Freshly baked favourites.</strong> Fluffy tandoor flatbreads, golden khachapuri and handmade khinkali, served piping hot.</li>
+                  <li><strong>Comfort without pretence.</strong> Soft lighting, characterful interior details, attentive service and an atmosphere equally suited to business lunches and gatherings of friends around one table.</li>
+              </ul>
+              <p class="about__closing">Come for the flavours, stay for the feeling.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="about__mosaic" data-photo-mosaic>
+        <div class="about__row about__row--top">
+          <div class="about__track" data-photo-track>
+            <div class="about__photo-group" data-photo-group>
+              <figure class="about__photo"><img src="/site/img/restaurant-details.webp" width="1156" height="2048" loading="lazy" decoding="async" alt="Ceramics and decorative figures on shelves"></figure>
+              <figure class="about__photo"><img src="/site/img/restaurant-hall-bar.webp" width="1170" height="2036" loading="lazy" decoding="async" alt="Tables near the bar and copper pendant lights"></figure>
+              <figure class="about__photo"><img src="/site/img/restaurant-about.webp" width="1170" height="1752" loading="lazy" decoding="async" alt="A cosy table beside shelves of Eastern ceramics"></figure>
+            </div>
+          </div>
+        </div>
+        <div class="about__row about__row--bottom">
+          <div class="about__track" data-photo-track>
+            <div class="about__photo-group" data-photo-group>
+              <figure class="about__photo"><img src="/site/img/restaurant-hall.webp" width="1170" height="2036" loading="lazy" decoding="async" alt="Dining room with upholstered chairs and Eastern patterns"></figure>
+              <figure class="about__photo"><img src="/site/img/restaurant-holiday.webp" width="1170" height="1396" loading="lazy" decoding="async" alt="Sheep beside a Christmas tree"></figure>
+            </div>
+          </div>
+        </div>
+        <button type="button" class="about__motion-toggle" data-photo-pause data-label-pause="Pause" data-label-resume="Resume" hidden>Pause</button>
+      </div>
+    </section>
+    <section class="events" id="events" aria-labelledby="events-title" data-events-preview>
+      <div class="events__inner">
+        <div class="events__heading">
+          <h2 class="events__title" id="events-title">Events</h2>
+          <a class="events__all" href="/en/events">All events</a>
+        </div>
+        <div class="events__grid swipe-track" data-events-grid data-lenis-prevent-horizontal tabindex="0" role="region" aria-label="Upcoming events"></div>
+        <p data-events-empty class="events__empty" hidden>No upcoming events yet.</p>
+      </div>
+    </section>
+    <section class="draft-section" id="promotions" tabindex="-1"><h2>Offers</h2><p>This section is under development.</p><a class="draft-section__back" href="#hero">Back to top</a></section>
+    <section class="draft-section" id="news" tabindex="-1"><h2>News</h2><p>This section is under development.</p><a class="draft-section__back" href="#hero">Back to top</a></section>
+    <section class="draft-section" id="gastronomy" tabindex="-1"><h2>Cuisine</h2><p>This section is under development.</p><a class="draft-section__back" href="#hero">Back to top</a></section>
+    <section class="draft-section" id="booking" tabindex="-1">
+      <h2>Booking</h2><p>The floor plan and booking form will be added later. Real reservations are not accepted.</p><a class="draft-section__back" href="#hero">Back to top</a>
+    </section>
+    <section class="draft-section" id="contacts" tabindex="-1"><h2>Contacts</h2><p>This section is under development.</p><a class="draft-section__back" href="#hero">Back to top</a></section>
+  </main>
+  <footer id="footer"></footer>
+</body>
+</html>

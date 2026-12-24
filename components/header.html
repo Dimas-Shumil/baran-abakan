@@ -1,0 +1,30 @@
+<header class="site-header" id="header" data-header>
+  <div class="site-header__bar">
+    <a class="site-header__brand" href="{{home}}" aria-label="{{homeLabel}}">
+      <img class="site-header__logo" src="/site/img/baran_i_biser_logo.svg" width="945" height="534" alt="{{brand}}">
+      <span class="site-header__brand-name">{{restaurant}}<span>{{brandDisplay}}</span></span>
+    </a>
+    <nav class="site-header__navigation" id="header-navigation" aria-label="{{navigation}}" data-header-nav>
+      <ul>
+        <li><a href="#about">{{about}}</a></li>
+        <li><a href="#events">{{events}}</a></li>
+        <li><a href="#promotions">{{promotions}}</a></li>
+        <li><a href="#news">{{news}}</a></li>
+        <li><a href="#gastronomy">{{gastronomy}}</a></li>
+        <li><a href="#contacts">{{contacts}}</a></li>
+      </ul>
+    </nav>
+    <div class="site-header__controls">
+      <a class="button button--primary site-header__booking" href="#booking">
+        <span class="site-header__booking-full">{{booking}}</span>
+        <span class="site-header__booking-short">{{bookingShort}}</span>
+      </a>
+      <div class="site-header__languages" aria-label="{{language}}">
+        <a href="/" lang="ru" hreflang="ru"{{ruCurrent}}>RU</a><span aria-hidden="true">/</span><a href="/en/" lang="en" hreflang="en"{{enCurrent}}>EN</a>
+      </div>
+      <button class="site-header__toggle" type="button" aria-expanded="false" aria-controls="header-navigation" aria-label="{{openMenu}}" data-header-toggle data-label-open="{{openMenu}}" data-label-close="{{closeMenu}}">
+        <span aria-hidden="true"></span><span aria-hidden="true"></span><span aria-hidden="true"></span>
+      </button>
+    </div>
+  </div>
+</header>

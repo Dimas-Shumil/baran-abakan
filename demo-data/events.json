@@ -1,0 +1,50 @@
+[
+  {
+    "id": "demo-grill-evening",
+    "slug": "demo-grill-evening",
+    "title": {
+      "ru": "Вечер у мангала",
+      "en": "An evening by the grill"
+    },
+    "startAt": "2026-12-27T19:00:00+07:00",
+    "published": true,
+    "demo": true,
+    "image": "/site/img/restaurant-about.webp",
+    "description": {
+      "ru": "Ароматный шашлык, авторские маринады и атмосфера восточного гостеприимства.",
+      "en": "Fragrant grilled meats, signature marinades and the warmth of Eastern hospitality."
+    }
+  },
+  {
+    "id": "demo-new-year-kids",
+    "slug": "demo-new-year-kids",
+    "title": {
+      "ru": "Детский новогодний праздник",
+      "en": "Children’s New Year celebration"
+    },
+    "startAt": "2026-12-28T19:00:00+07:00",
+    "published": true,
+    "demo": true,
+    "image": "/site/img/restaurant-holiday.webp",
+    "description": {
+      "ru": "Праздничная атмосфера, новогоднее настроение и радостные моменты для всей семьи.",
+      "en": "Festive atmosphere, New Year cheer and joyful moments for the whole family."
+    }
+  },
+  {
+    "id": "demo-dinner",
+    "slug": "demo-dinner",
+    "title": {
+      "ru": "Гастрономический ужин",
+      "en": "Gastronomic dinner"
+    },
+    "startAt": "2027-01-03T19:00:00+07:00",
+    "published": true,
+    "demo": true,
+    "image": "/site/img/event-dinner.webp",
+    "description": {
+      "ru": "Специальное меню от шеф-повара, вдохновлённое восточными традициями.",
+      "en": "A special menu from our chef, inspired by Eastern traditions."
+    }
+  }
+]
