@@ -1,6 +1,7 @@
+import { initSelectFields } from './modules/select-field.js';
+import { initBooking } from './modules/booking.js';
 import { initHeader } from './components/header.js';
 import { initHeroEvent } from './components/hero-event.js';
-import { initHeroActions } from './components/hero-actions.js';
 import { fetchDemoEvents } from './modules/demo-api.js';
 import { initEvents } from './components/events.js';
 import { initScrollPalette } from './modules/scroll-palette.js';
@@ -18,7 +19,6 @@ if (about) {
 }
 
 const hero = document.querySelector('#hero');
-initHeroActions(hero);
 initHeroEvent(hero?.querySelector('[data-hero-event]'), {
   fetchEvents: fetchDemoEvents,
   locale: document.documentElement.lang === 'en' ? 'en' : 'ru'
@@ -28,3 +28,7 @@ initEvents(document.querySelector('[data-events-preview]'), {
   fetchEvents: fetchDemoEvents,
   locale: document.documentElement.lang === 'en' ? 'en' : 'ru'
 });
+
+initBooking(document.querySelector('[data-booking]'), document.documentElement.lang);
+
+initSelectFields();

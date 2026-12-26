@@ -28,6 +28,7 @@
       <nav class="site-header__navigation" id="header-navigation" aria-label="Основная навигация" data-header-nav>
         <ul>
           <li><a href="#about">О ресторане</a></li>
+          <li><a href="#menu">Меню</a></li>
           <li><a href="#events">Афиша</a></li>
           <li><a href="#promotions">Акции</a></li>
           <li><a href="#news">Новости</a></li>
@@ -55,39 +56,7 @@
       <!-- хиро -->
       <section class="hero" id="hero" aria-labelledby="hero-title">
         <picture class="hero__visual" aria-hidden="true">
-          <source
-            media="(max-width: 600px) and (orientation: portrait)"
-            srcset="/site/img/hero-mobile.webp"
-          />
-          <source
-            media="(max-width: 1024px) and (orientation: portrait)"
-            srcset="/site/img/hero-tablet.webp"
-          />
-          <source
-            media="(max-width: 1600px)"
-            srcset="/site/img/hero-1420.webp"
-          />
-          <source
-            media="(max-width: 2150px) and (min-aspect-ratio: 2/1)"
-            srcset="/site/img/hero-1920-wide.webp"
-          />
-          <source
-            media="(max-width: 2150px)"
-            srcset="/site/img/hero-1920.webp"
-          />
-          <source
-            media="(max-width: 2850px)"
-            srcset="/site/img/hero-2440.webp"
-          />
-          <img
-            class="hero__image"
-            src="/site/img/hero-3480.webp"
-            alt=""
-            width="3480"
-            height="1440"
-            fetchpriority="high"
-            decoding="async"
-          />
+          <img class="hero__image" src="/site/img/hero-restaurant.webp" alt="" width="1280" height="512" fetchpriority="high" decoding="async">
         </picture>
 
         <div class="hero__content">
@@ -99,18 +68,9 @@
             <a href="#booking" class="button button--primary"
               >Забронировать стол</a
             >
-            <button
-              type="button"
-              class="button button--outline"
-              data-menu-preview
-            >
-              Меню
-            </button>
+            <a href="#menu" class="button button--outline">Меню</a>
           </div>
 
-          <p class="hero__notice" role="status" hidden data-menu-notice>
-            Ссылка на меню будет добавлена после согласования.
-          </p>
         </div>
 
         <aside
@@ -278,6 +238,39 @@
         </div>
       </section>
 
+      <!-- Меню -->
+      <section class="menu" id="menu" aria-labelledby="menu-title">
+        <div class="menu__inner">
+          <h2 class="menu__title" id="menu-title">Меню</h2>
+          <ul class="menu__track" data-lenis-prevent-horizontal>
+            <li class="menu__item">
+              <a class="menu__card" href="/site/menu/kitchen.pdf" target="_blank" rel="noopener">
+                <img src="/site/img/menu-kitchen.webp" width="512" height="768" loading="lazy" decoding="async" alt="">
+                <span class="menu__card-title">Кухня</span>
+              </a>
+            </li>
+            <li class="menu__item">
+              <a class="menu__card" href="/site/menu/bar.pdf" target="_blank" rel="noopener">
+                <img src="/site/img/menu-bar.webp" width="512" height="768" loading="lazy" decoding="async" alt="">
+                <span class="menu__card-title">Бар</span>
+              </a>
+            </li>
+            <li class="menu__item">
+              <a class="menu__card" href="/site/menu/wine.pdf" target="_blank" rel="noopener">
+                <img src="/site/img/menu-wine.webp" width="512" height="768" loading="lazy" decoding="async" alt="">
+                <span class="menu__card-title">Винная карта</span>
+              </a>
+            </li>
+            <li class="menu__item">
+              <a class="menu__card" href="/site/menu/cocktails.pdf" target="_blank" rel="noopener">
+                <img src="/site/img/menu-cocktails.webp" width="512" height="768" loading="lazy" decoding="async" alt="">
+                <span class="menu__card-title">Коктейли</span>
+              </a>
+            </li>
+          </ul>
+        </div>
+      </section>
+
       <!-- афиша -->
       <section
         class="events"
@@ -287,8 +280,8 @@
       >
         <div class="events__inner">
           <div class="events__heading">
-            <h2 class="events__title" id="events-title">Афиша</h2>
-            <a class="events__all" href="/events">Все мероприятия</a>
+            <h2 class="events__title" id="events-title">Афиша, акции и новости</h2>
+            <a class="events__all" href="/events">Подробнее</a>
           </div>
           <div
             class="events__grid swipe-track"
@@ -319,13 +312,55 @@
         <p>Раздел пока в разработке.</p>
         <a class="draft-section__back" href="#hero">Вернуться к началу</a>
       </section>
-      <section class="draft-section" id="booking" tabindex="-1">
-        <h2>Бронирование</h2>
-        <p>
-          Интерактивная схема зала и форма будут добавлены на этапе вёрстки
-          бронирования. Реальные заявки не принимаются.
-        </p>
-        <a class="draft-section__back" href="#hero">Вернуться к началу</a>
+      <section class="booking" id="booking" aria-labelledby="booking-title" data-booking>
+        <div class="booking__inner">
+          <h2 class="booking__title" id="booking-title">Забронировать стол</h2>
+          <p class="booking__note">Онлайн-бронирование пока не подключено. Можно выбрать подходящий столик.</p>
+          <div class="booking__filters">
+            <label>Дата<input type="date" data-booking-date disabled required></label>
+            <label>Время<select data-booking-time disabled required></select></label>
+            <label>Гостей<select data-booking-guests disabled required><option value="1">1</option><option value="2" selected>2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option><option value="6">6</option><option value="7">7</option><option value="8">8</option><option value="9">9</option><option value="10">10</option><option value="11">11</option><option value="12">12</option></select></label>
+          </div>
+          <p class="booking__status" data-booking-status role="status" aria-live="polite">Выберите дату, время и количество гостей.</p>
+          <div class="booking__zones" role="group" aria-label="Залы ресторана"><button type="button" class="booking__zone" data-booking-zone="left" aria-pressed="true">Левый зал</button><button type="button" class="booking__zone" data-booking-zone="right" aria-pressed="false">Правый зал</button><button type="button" class="booking__zone" data-booking-zone="fireplace" aria-pressed="false">Каминный зал</button><button type="button" class="booking__zone" data-booking-zone="vip" aria-pressed="false">VIP-зал</button></div>
+          <div class="booking__legend" aria-label="Состояния столиков">
+            <span><i class="booking__dot" aria-hidden="true"></i>Подходит</span>
+            <span><i class="booking__dot booking__dot--busy" aria-hidden="true"></i>Занят</span>
+            <span><i class="booking__dot booking__dot--unavailable" aria-hidden="true"></i>Не подходит</span>
+            <span><i class="booking__dot booking__dot--selected" aria-hidden="true"></i>Выбран</span>
+          </div>
+          <div class="booking__layout">
+            <div class="booking__plan-wrap">
+              <div class="booking__viewport" data-booking-viewport data-lenis-prevent-horizontal>
+                <div class="booking__plan" data-booking-plan>
+                  <img class="booking__map" src="/site/img/booking/all.webp" width="1536" height="1024" loading="lazy" decoding="async" alt="План ресторана, вид сверху" data-booking-map>
+                  <div class="booking__tables" data-booking-tables></div>
+                </div>
+              </div>
+              <button type="button" class="booking__zoom" data-booking-zoom aria-pressed="false" hidden>Увеличить схему</button>
+              <label class="booking__quick" data-booking-quick>Выбрать по номеру <select data-booking-select><option value="">Выберите столик</option></select></label>
+            </div>
+            <div class="booking__panel">
+              <figure class="booking__photo" data-booking-photo-wrap hidden>
+                <img data-booking-photo loading="lazy" decoding="async" alt="">
+                <figcaption>Фото зоны ресторана</figcaption>
+              </figure>
+              <div class="booking__summary" aria-live="polite">
+                <h3 data-booking-heading>Выберите столик</h3>
+                <p data-booking-description>Нажмите на столик на схеме.</p>
+              </div>
+              <button class="booking__any" data-booking-any type="button" aria-pressed="false">Любой свободный столик</button>
+              <form class="booking__form" data-booking-form method="post">
+                <label>Имя<input name="name" autocomplete="given-name" minlength="2" maxlength="100" required disabled></label>
+                <label>Телефон<input name="phone" type="tel" autocomplete="tel" maxlength="32" required disabled></label>
+                <div class="booking__trap" aria-hidden="true"><label>Website<input name="website" tabindex="-1" autocomplete="off"></label></div>
+                <label class="booking__consent"><input name="consent" type="checkbox" required disabled><span>Понимаю, что заявка пока не отправляется.</span></label>
+                <button class="button button--primary booking__submit" type="submit" disabled>Проверить заявку</button>
+                <p class="booking__result" data-booking-result role="status" aria-live="polite"></p>
+              </form>
+            </div>
+          </div>
+        </div>
       </section>
       <section class="draft-section" id="contacts" tabindex="-1">
         <h2>Контакты</h2>

@@ -2,7 +2,7 @@
 
 // Хедер
 .site-header {
-  position: absolute;
+  position: fixed;
   z-index: 20;
   top: clamp(18px, 3.3vh, 38px);
   inset-inline: clamp(16px, 3.5vw, 64px);
@@ -78,8 +78,8 @@
   .site-header { inset-inline: 16px; }
   .site-header__bar { padding-inline: 12px; gap: 8px; }
   .site-header__logo { width: 112px; }
-  .site-header__navigation ul { gap: 10px; }
-  .site-header__navigation a { font-size: 1.03rem; }
+  .site-header__navigation ul { gap: 8px; }
+  .site-header__navigation a { font-size: 1rem; }
   .site-header__controls { gap: 8px; }
   .site-header__booking.button { padding: 7px 13px 9px; font-size: 1.08rem; }
   .site-header__booking-full { display: none; }
@@ -131,7 +131,6 @@
     transform: translateY(-12px);
     transition: opacity var(--transition), transform var(--transition), visibility var(--transition);
   }
-  .site-header[data-menu-open="true"] { position: fixed; }
   .site-header[data-menu-open="true"] .site-header__bar { backdrop-filter: none; -webkit-backdrop-filter: none; }
   .site-header[data-menu-open="true"] .site-header__navigation { visibility: visible; opacity: 1; pointer-events: auto; transform: none; }
   .site-header__navigation ul { flex-direction: column; align-items: stretch; gap: 0; width: min(100%,520px); margin: 0 auto; min-height: 100%; justify-content: center; }

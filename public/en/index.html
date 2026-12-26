@@ -10,7 +10,6 @@
   <link rel="alternate" hreflang="en" href="/en/">
   <link rel="preload" href="/site/fonts/cormorant-garamond-regular.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/site/css/main.min.css">
-  <script type="module" src="/site/scripts/main.js"></script>
 </head>
 <body>
   <!-- Хедер -->
@@ -23,6 +22,7 @@
       <nav class="site-header__navigation" id="header-navigation" aria-label="Main navigation" data-header-nav>
         <ul>
           <li><a href="#about">About</a></li>
+          <li><a href="#menu">Menu</a></li>
           <li><a href="#events">Events</a></li>
           <li><a href="#promotions">Offers</a></li>
           <li><a href="#news">News</a></li>
@@ -48,22 +48,15 @@
   <main>
     <section class="hero" id="hero" aria-labelledby="hero-title">
       <picture class="hero__visual" aria-hidden="true">
-        <source media="(max-width: 600px) and (orientation: portrait)" srcset="/site/img/hero-mobile.webp">
-        <source media="(max-width: 1024px) and (orientation: portrait)" srcset="/site/img/hero-tablet.webp">
-        <source media="(max-width: 1600px)" srcset="/site/img/hero-1420.webp">
-        <source media="(max-width: 2150px) and (min-aspect-ratio: 2/1)" srcset="/site/img/hero-1920-wide.webp">
-        <source media="(max-width: 2150px)" srcset="/site/img/hero-1920.webp">
-        <source media="(max-width: 2850px)" srcset="/site/img/hero-2440.webp">
-        <img class="hero__image" src="/site/img/hero-3480.webp" alt="" width="3480" height="1440" fetchpriority="high" decoding="async">
-      </picture>
+          <img class="hero__image" src="/site/img/hero-restaurant.webp" alt="" width="1280" height="512" fetchpriority="high" decoding="async">
+        </picture>
       <div class="hero__content">
         <p class="hero__kicker">Kazan & grill</p>
         <h1 class="hero__title" id="hero-title">Baran & Biser</h1>
         <div class="hero__actions">
           <a href="#booking" class="button button--primary">Book a table</a>
-          <button type="button" class="button button--outline" data-menu-preview>Menu</button>
+          <a href="#menu" class="button button--outline">Menu</a>
         </div>
-        <p class="hero__notice" role="status" hidden data-menu-notice>The menu link will be added after approval.</p>
       </div>
       <aside class="hero-event" data-hero-event hidden aria-label="Demo event">
         <div class="hero-event__intro">
@@ -121,6 +114,39 @@
         <button type="button" class="about__motion-toggle" data-photo-pause data-label-pause="Pause" data-label-resume="Resume" hidden>Pause</button>
       </div>
     </section>
+    <!-- Menu -->
+    <section class="menu" id="menu" aria-labelledby="menu-title">
+      <div class="menu__inner">
+        <h2 class="menu__title" id="menu-title">Menu</h2>
+        <ul class="menu__track" data-lenis-prevent-horizontal>
+          <li class="menu__item">
+            <a class="menu__card" href="/site/menu/kitchen.pdf" target="_blank" rel="noopener">
+              <img src="/site/img/menu-kitchen.webp" width="512" height="768" loading="lazy" decoding="async" alt="">
+              <span class="menu__card-title">Kitchen</span>
+            </a>
+          </li>
+          <li class="menu__item">
+            <a class="menu__card" href="/site/menu/bar.pdf" target="_blank" rel="noopener">
+              <img src="/site/img/menu-bar.webp" width="512" height="768" loading="lazy" decoding="async" alt="">
+              <span class="menu__card-title">Bar</span>
+            </a>
+          </li>
+          <li class="menu__item">
+            <a class="menu__card" href="/site/menu/wine.pdf" target="_blank" rel="noopener">
+              <img src="/site/img/menu-wine.webp" width="512" height="768" loading="lazy" decoding="async" alt="">
+              <span class="menu__card-title">Wine list</span>
+            </a>
+          </li>
+          <li class="menu__item">
+            <a class="menu__card" href="/site/menu/cocktails.pdf" target="_blank" rel="noopener">
+              <img src="/site/img/menu-cocktails.webp" width="512" height="768" loading="lazy" decoding="async" alt="">
+              <span class="menu__card-title">Cocktails</span>
+            </a>
+          </li>
+        </ul>
+      </div>
+    </section>
+
     <section class="events" id="events" aria-labelledby="events-title" data-events-preview>
       <div class="events__inner">
         <div class="events__heading">
@@ -134,11 +160,59 @@
     <section class="draft-section" id="promotions" tabindex="-1"><h2>Offers</h2><p>This section is under development.</p><a class="draft-section__back" href="#hero">Back to top</a></section>
     <section class="draft-section" id="news" tabindex="-1"><h2>News</h2><p>This section is under development.</p><a class="draft-section__back" href="#hero">Back to top</a></section>
     <section class="draft-section" id="gastronomy" tabindex="-1"><h2>Cuisine</h2><p>This section is under development.</p><a class="draft-section__back" href="#hero">Back to top</a></section>
-    <section class="draft-section" id="booking" tabindex="-1">
-      <h2>Booking</h2><p>The floor plan and booking form will be added later. Real reservations are not accepted.</p><a class="draft-section__back" href="#hero">Back to top</a>
-    </section>
+    <section class="booking" id="booking" aria-labelledby="booking-title" data-booking>
+        <div class="booking__inner">
+          <h2 class="booking__title" id="booking-title">Book a table</h2>
+          <p class="booking__note">Online reservations are not connected yet. You can choose a suitable table.</p>
+          <div class="booking__filters">
+            <label>Date<input type="date" data-booking-date disabled required></label>
+            <label>Time<select data-booking-time disabled required></select></label>
+            <label>Guests<select data-booking-guests disabled required><option value="1">1</option><option value="2" selected>2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option><option value="6">6</option><option value="7">7</option><option value="8">8</option><option value="9">9</option><option value="10">10</option><option value="11">11</option><option value="12">12</option></select></label>
+          </div>
+          <p class="booking__status" data-booking-status role="status" aria-live="polite">Choose the date, time and number of guests.</p>
+          <div class="booking__zones" role="group" aria-label="Dining areas"><button type="button" class="booking__zone" data-booking-zone="left" aria-pressed="true">Left hall</button><button type="button" class="booking__zone" data-booking-zone="right" aria-pressed="false">Right hall</button><button type="button" class="booking__zone" data-booking-zone="fireplace" aria-pressed="false">Fireplace hall</button><button type="button" class="booking__zone" data-booking-zone="vip" aria-pressed="false">VIP hall</button></div>
+          <div class="booking__legend" aria-label="Table status">
+            <span><i class="booking__dot" aria-hidden="true"></i>Suitable</span>
+            <span><i class="booking__dot booking__dot--busy" aria-hidden="true"></i>Occupied</span>
+            <span><i class="booking__dot booking__dot--unavailable" aria-hidden="true"></i>Not suitable</span>
+            <span><i class="booking__dot booking__dot--selected" aria-hidden="true"></i>Selected</span>
+          </div>
+          <div class="booking__layout">
+            <div class="booking__plan-wrap">
+              <div class="booking__viewport" data-booking-viewport data-lenis-prevent-horizontal>
+                <div class="booking__plan" data-booking-plan>
+                  <img class="booking__map" src="/site/img/booking/all.webp" width="1536" height="1024" loading="lazy" decoding="async" alt="Restaurant floor plan" data-booking-map>
+                  <div class="booking__tables" data-booking-tables></div>
+                </div>
+              </div>
+              <button type="button" class="booking__zoom" data-booking-zoom aria-pressed="false" hidden>Enlarge plan</button>
+              <label class="booking__quick" data-booking-quick>Choose by number <select data-booking-select><option value="">Choose a table</option></select></label>
+            </div>
+            <div class="booking__panel">
+              <figure class="booking__photo" data-booking-photo-wrap hidden>
+                <img data-booking-photo loading="lazy" decoding="async" alt="">
+                <figcaption>Photo of the dining area</figcaption>
+              </figure>
+              <div class="booking__summary" aria-live="polite">
+                <h3 data-booking-heading>Choose a table</h3>
+                <p data-booking-description>Tap a table on the plan.</p>
+              </div>
+              <button class="booking__any" data-booking-any type="button" aria-pressed="false">Any available table</button>
+              <form class="booking__form" data-booking-form method="post">
+                <label>Name<input name="name" autocomplete="given-name" minlength="2" maxlength="100" required disabled></label>
+                <label>Phone<input name="phone" type="tel" autocomplete="tel" maxlength="32" required disabled></label>
+                <div class="booking__trap" aria-hidden="true"><label>Website<input name="website" tabindex="-1" autocomplete="off"></label></div>
+                <label class="booking__consent"><input name="consent" type="checkbox" required disabled><span>I understand this form does not send a reservation.</span></label>
+                <button class="button button--primary booking__submit" type="submit" disabled>Check reservation details</button>
+                <p class="booking__result" data-booking-result role="status" aria-live="polite"></p>
+              </form>
+            </div>
+          </div>
+        </div>
+      </section>
     <section class="draft-section" id="contacts" tabindex="-1"><h2>Contacts</h2><p>This section is under development.</p><a class="draft-section__back" href="#hero">Back to top</a></section>
   </main>
   <footer id="footer"></footer>
+  <script type="module" src="/site/scripts/main.js"></script>
 </body>
 </html>

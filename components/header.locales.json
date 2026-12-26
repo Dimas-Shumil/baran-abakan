@@ -1,13 +1,13 @@
 {
   "ru": {
     "home": "/", "homeLabel": "Главная — Баран и бисер", "brand": "Баран и бисер", "brandDisplay": "«Баран и бисер»", "restaurant": "Ресторан",
-    "navigation": "Основная навигация", "about": "О ресторане", "events": "Афиша", "promotions": "Акции", "news": "Новости",
+    "navigation": "Основная навигация", "about": "О ресторане", "menu": "Меню", "events": "Афиша", "promotions": "Акции", "news": "Новости",
     "gastronomy": "Гастрономия", "contacts": "Контакты", "booking": "Забронировать стол", "bookingShort": "Бронь стола",
     "language": "Выбор языка", "openMenu": "Открыть навигацию", "closeMenu": "Закрыть навигацию"
   },
   "en": {
     "home": "/en/", "homeLabel": "Baran & Biser home", "brand": "Baran & Biser", "brandDisplay": "Baran & Biser", "restaurant": "Restaurant",
-    "navigation": "Main navigation", "about": "About", "events": "Events", "promotions": "Offers", "news": "News",
+    "navigation": "Main navigation", "about": "About", "menu": "Menu", "events": "Events", "promotions": "Offers", "news": "News",
     "gastronomy": "Cuisine", "contacts": "Contacts", "booking": "Book a table", "bookingShort": "Book table",
     "language": "Language", "openMenu": "Open navigation", "closeMenu": "Close navigation"
   }

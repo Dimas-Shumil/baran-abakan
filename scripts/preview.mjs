@@ -16,13 +16,13 @@ const pages = new Map([
   ['/privacy', 'public/privacy.html'],
   ['/demo-data/events.json', 'demo-data/events.json']
 ]);
-const mime = { '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.json': 'application/json; charset=utf-8', '.woff2': 'font/woff2', '.webp': 'image/webp', '.svg': 'image/svg+xml' };
+const mime = { '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.json': 'application/json; charset=utf-8', '.woff2': 'font/woff2', '.webp': 'image/webp', '.svg': 'image/svg+xml', '.pdf': 'application/pdf' };
 const server = http.createServer(async (req, res) => {
   try {
     if (!['GET', 'HEAD'].includes(req.method)) { res.writeHead(405).end(); return; }
     const url = new URL(req.url, 'http://127.0.0.1');
     const pathname = decodeURIComponent(url.pathname);
-    const allowedAsset = /^\/site\/(?:css|fonts|img|scripts)\/[\w./-]+$/.test(pathname) && !pathname.split('/').includes('..') && pathname.split('/').every(part => !part.startsWith('.'));
+    const allowedAsset = /^\/site\/(?:css|fonts|img|scripts|menu)\/[\w./-]+$/.test(pathname) && !pathname.split('/').includes('..') && pathname.split('/').every(part => !part.startsWith('.'));
     const relative = pages.get(pathname) ?? (allowedAsset ? pathname.slice(1) : null);
     if (!relative || !Object.hasOwn(mime, path.extname(relative))) { res.writeHead(404).end('Not found'); return; }
     const file = await readFile(path.join(root, relative));
