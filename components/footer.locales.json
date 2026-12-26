@@ -1,0 +1,16 @@
+{
+  "ru": {
+    "home": "/", "homeLabel": "Баран и бисер — главная", "brand": "Баран и бисер",
+    "navigation": "Навигация в подвале", "about": "О ресторане", "menu": "Меню",
+    "events": "Афиша, акции и новости", "booking": "Бронирование", "contacts": "Контакты",
+    "hours": "Ежедневно 11:00 — 01:00", "vkLabel": "Баран и бисер ВКонтакте", "call": "Позвонить в ресторан",
+    "privacyUrl": "/privacy", "privacy": "Политика конфиденциальности", "developer": "Разработано"
+  },
+  "en": {
+    "home": "/en/", "homeLabel": "Baran & Biser home", "brand": "Baran & Biser",
+    "navigation": "Footer navigation", "about": "About", "menu": "Menu",
+    "events": "Events, offers and news", "booking": "Reservations", "contacts": "Contacts",
+    "hours": "Daily 11 AM — 1 AM", "vkLabel": "Baran & Biser on VK", "call": "Call the restaurant",
+    "privacyUrl": "/en/privacy", "privacy": "Privacy policy", "developer": "Developed by"
+  }
+}

@@ -14,6 +14,7 @@ const pages = new Map([
   ['/promotions', 'public/promotions.html'],
   ['/news', 'public/news.html'],
   ['/privacy', 'public/privacy.html'],
+  ['/en/privacy', 'public/en/privacy.html'],
   ['/demo-data/events.json', 'demo-data/events.json']
 ]);
 const mime = { '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.json': 'application/json; charset=utf-8', '.woff2': 'font/woff2', '.webp': 'image/webp', '.svg': 'image/svg+xml', '.pdf': 'application/pdf' };

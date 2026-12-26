@@ -210,9 +210,70 @@
           </div>
         </div>
       </section>
-    <section class="draft-section" id="contacts" tabindex="-1"><h2>Contacts</h2><p>This section is under development.</p><a class="draft-section__back" href="#hero">Back to top</a></section>
+    <section class="contacts" id="contacts" aria-labelledby="contacts-title">
+        <div class="contacts__inner">
+          <div class="contacts__info">
+            <h2 class="contacts__title" id="contacts-title">Contacts</h2>
+            <p class="contacts__welcome">We look forward to welcoming you</p>
+            <dl class="contacts__details">
+              <div class="contacts__item">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 10c0 5-8 11-8 11S4 15 4 10a8 8 0 1 1 16 0z"/><circle cx="12" cy="10" r="2.5"/></svg>
+                <div><dt>Address</dt><dd>24 Shchetinkina Street, Abakan</dd></div>
+              </div>
+              <div class="contacts__item">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 6v6h4"/></svg>
+                <div><dt>Opening hours</dt><dd>Daily, 11 AM – 1 AM</dd></div>
+              </div>
+              <div class="contacts__item">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3H4a1 1 0 0 0-1 1c0 9.4 7.6 17 17 17a1 1 0 0 0 1-1v-3l-5-2-2 2c-3.1-1.4-5.6-3.9-7-7l2-2-2-5z"/></svg>
+                <div><dt>Phone</dt><dd><a href="tel:+73902222555">+7 (3902) 22-25-55</a><a href="tel:+73902288000">+7 (3902) 28-80-00</a></dd></div>
+              </div>
+            </dl>
+            <a class="button contacts__route" href="https://yandex.ru/maps/?rtext=~%D0%90%D0%B1%D0%B0%D0%BA%D0%B0%D0%BD%2C%20%D1%83%D0%BB%D0%B8%D1%86%D0%B0%20%D0%A9%D0%B5%D1%82%D0%B8%D0%BD%D0%BA%D0%B8%D0%BD%D0%B0%2C%2024&amp;rtt=auto" target="_blank" rel="noopener noreferrer">Get directions</a>
+          </div>
+          <div class="contacts__map" data-lenis-prevent>
+            <iframe src="https://yandex.ru/map-widget/v1/?ol=biz&amp;oid=4995345436&amp;z=16&amp;lang=en_US" title="Map of Baran & Biser restaurant" loading="lazy" allowfullscreen></iframe>
+            <a class="contacts__map-link" href="https://yandex.ru/maps/org/baran_i_biser/4995345436/" target="_blank" rel="noopener noreferrer">Open in Yandex Maps</a>
+          </div>
+        </div>
+      </section>
   </main>
-  <footer id="footer"></footer>
+  <!-- Футер -->
+  <footer class="site-footer" id="footer">
+    <div class="site-footer__inner">
+      <div class="site-footer__main">
+        <a class="site-footer__brand" href="/en/" aria-label="Baran &amp; Biser home">
+          <img src="/site/img/baran_i_biser_logo.svg" width="945" height="534" alt="Baran &amp; Biser">
+        </a>
+        <nav class="site-footer__navigation" aria-label="Footer navigation">
+          <a href="#about">About</a>
+          <a href="#menu">Menu</a>
+          <a href="#events">Events, offers and news</a>
+          <a href="#booking">Reservations</a>
+        </nav>
+        <div class="site-footer__contacts">
+          <a class="site-footer__contact-title" href="#contacts">Contacts</a>
+          <span>Daily 11 AM — 1 AM</span>
+          <a href="tel:+73902222555">+7 (3902) 22-25-55</a>
+          <div class="site-footer__socials">
+            <a href="https://vk.com/baran_abakan" target="_blank" rel="noopener noreferrer" aria-label="Baran &amp; Biser on VK">VK</a>
+            <a href="https://t.me/limerickgroup" target="_blank" rel="noopener noreferrer" aria-label="Telegram Limerick Group">
+              <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="currentColor"><path d="M21.5 3.5 2.8 10.7c-.8.3-.8 1.1-.1 1.3l4.8 1.5 1.8 5.7c.2.6.4.7.8.4l2.8-2.7 5 3.7c.6.4 1.1.2 1.3-.6l3.2-15.5c.2-.8-.3-1.3-.9-1zM9 13l9.8-6.1c.3-.2.5.1.2.3l-8 7.3-.4 3.2z"/></svg>
+            </a>
+            <a href="tel:+73902222555" aria-label="Call the restaurant">
+              <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3H4a1 1 0 0 0-1 1c0 9.4 7.6 17 17 17a1 1 0 0 0 1-1v-3l-5-2-2 2c-3.1-1.4-5.6-3.9-7-7l2-2-2-5z"/></svg>
+            </a>
+          </div>
+        </div>
+      </div>
+      <div class="site-footer__bottom">
+        <a href="/en/privacy">Privacy policy</a>
+        <span>© 2026 Baran &amp; Biser · Limerick Group</span>
+        <a href="https://shumdev.ru/" target="_blank" rel="noopener noreferrer">Developed by ShumDev</a>
+      </div>
+    </div>
+  </footer>
+  <!-- Конец футера -->
   <script type="module" src="/site/scripts/main.js"></script>
 </body>
 </html>
