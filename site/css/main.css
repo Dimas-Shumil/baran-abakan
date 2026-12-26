@@ -2527,3 +2527,90 @@ html.lenis body {
 .policy-page p {
   margin-bottom: 24px;
 }
+
+:root {
+  --photo-depth-shadow: 0 6px 12px #3623151c, 0 15px 25px -8px #3623153d;
+  --title-depth-shadow:
+    -.014em .014em 0 #651217,
+    -.028em .028em 0 #5c1014,
+    -.042em .042em 0 #520d12,
+    -.056em .056em 0 #490b10,
+    -.09em .12em .10em #56201650,
+    -.18em .23em .23em #40231630;
+  --hero-depth-shadow:
+    -.014em .014em 0 #c9b9a0,
+    -.028em .028em 0 #c0aa8d,
+    -.042em .042em 0 #b29b7d,
+    -.056em .056em 0 #a88b6d,
+    -.070em .070em 0 #90765c,
+    -.12em .15em .12em #160e0ab0,
+    -.22em .28em .30em #100b0790;
+}
+
+.hero__title {
+  text-shadow: var(--hero-depth-shadow);
+}
+
+.menu__title,
+.events__title,
+.booking__title,
+.contacts__title {
+  text-shadow: var(--title-depth-shadow);
+}
+
+.about__title {
+  text-shadow: 0 0.025em 0 rgba(33, 23, 16, 0.3333333333), -0.07em 0.1em 0.09em rgba(33, 23, 16, 0.2509803922), -0.13em 0.19em 0.2em rgba(33, 23, 16, 0.1882352941);
+}
+
+@supports (color: color-mix(in srgb, white, black)) {
+  .about__title {
+    text-shadow: -0.014em 0.014em 0 color-mix(in srgb, currentColor 85%, #211710), -0.028em 0.028em 0 color-mix(in srgb, currentColor 73%, #211710), -0.042em 0.042em 0 color-mix(in srgb, currentColor 61%, #211710), -0.056em 0.056em 0 color-mix(in srgb, currentColor 50%, #211710), -0.09em 0.12em 0.1em rgba(86, 32, 22, 0.3137254902), -0.18em 0.23em 0.23em rgba(64, 35, 22, 0.1882352941);
+  }
+}
+.hero-event__title,
+.menu__card-title {
+  text-shadow: -0.025em 0.025em 0 #bca98d, -0.05em 0.05em 0 #937c62, -0.075em 0.075em 0 #68503e, -0.12em 0.16em 0.18em rgba(18, 9, 6, 0.6274509804);
+}
+
+.event-card__title,
+.booking__summary h3 {
+  text-shadow: -0.02em 0.02em 0 rgba(82, 13, 18, 0.3333333333), -0.04em 0.04em 0 rgba(82, 13, 18, 0.2509803922), -0.06em 0.09em 0.12em rgba(64, 35, 22, 0.2117647059);
+}
+
+.menu__card,
+.event-card__visual,
+.booking__viewport,
+.booking__photo img {
+  box-shadow: var(--photo-depth-shadow);
+}
+
+.about__photo::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  box-shadow: inset 0 1px 2px rgba(255, 246, 235, 0.1882352941), inset 0 -7px 16px rgba(33, 23, 16, 0.1882352941);
+}
+
+@media (max-width: 1023px) {
+  .menu__track {
+    padding-block: 4px 18px;
+    margin-block: -4px -18px;
+  }
+}
+@media (max-width: 760px) {
+  :root {
+    --photo-depth-shadow: 0 4px 9px #36231520, 0 10px 14px -7px #36231540;
+  }
+}
+@media (forced-colors: active) {
+  .hero__title, .about__title, .menu__title, .events__title,
+  .booking__title, .contacts__title, .menu__card-title,
+  .hero-event__title, .event-card__title, .booking__summary h3 {
+    text-shadow: none;
+  }
+  .menu__card, .event-card__visual, .booking__viewport,
+  .booking__photo img, .about__photo::after {
+    box-shadow: none;
+  }
+}
