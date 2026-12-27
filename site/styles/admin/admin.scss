@@ -40,3 +40,10 @@ select:not([multiple]):not([size]),select:not([multiple])[size="1"] {
   .topbar-right { gap: 8px; }
   .avatar { width: 32px; height: 32px; }
 }
+
+/* Поля переводов публикации и длинные заголовки. */
+.publication-fields { border: 1px solid var(--line); border-radius: 8px; padding: 14px; display: grid; gap: 12px; min-width: 0; margin: 0; }
+.publication-fields legend { color: var(--accent); font-weight: 700; padding: 0 6px; }
+.publication-cell strong { overflow-wrap: anywhere; min-width: 0; }
+.publication-cell img { flex-shrink: 0; }
+[data-publications] .dialog-actions { align-items: center; }

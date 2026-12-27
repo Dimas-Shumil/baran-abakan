@@ -1,5 +1,6 @@
 'use strict';
 const express = require('express');
+const { mountAdminPublications } = require('./publications.routes');
 const { adminPages } = require('../services/admin-preview');
 const { createSession } = require('../services/admin-session');
 const { verifyPassword, normalizeUsername } = require('../services/passwords');
@@ -129,6 +130,8 @@ function adminAuthRoutes(root,config,client) {
     await audit('LOGOUT',id);
     return req.is('application/json')?res.sendStatus(204):res.redirect(303,'/admin/login');
   });
+  mountAdminPublications(router,client,authenticate);
+  router.get('/site/scripts/admin/publications.js',guard,sessions.middleware,authenticate,(req,res)=>res.sendFile('site/scripts/admin/publications.js',{root,dotfiles:'deny'}));
   for(const [url,page] of Object.entries(adminPages)){
     if(page==='login')continue;
     router.get(url,lookup,async(req,res)=>{

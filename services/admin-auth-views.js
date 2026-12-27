@@ -23,7 +23,7 @@ function shellView(root,page,user,csrf) {
     return visible.length?'<div class="nav-group"><p>'+label+'</p>'+visible.map(args=>link(...args)).join('')+'</div>':'';
   }).join('').replace('data-nav="'+page+'"','data-nav="'+page+'" aria-current="page"');
   return template(root,'auth-shell.html').then(html=>substitute(html,{TITLE:escape(title[page]),PAGE:escape(page),NAV:nav,NAME:escape(user.displayName),ROLE:escape(labels[user.role]),INITIAL:escape([...user.displayName.trim()][0]||'—'),CSRF:escape(csrf),
-    CONTENT:page==='dashboard'?'<section class="panel"><h2>Рабочее пространство</h2><p>Вход выполнен. Доступны разделы согласно вашей роли.</p><p class="muted">Рабочие данные и операции будут подключены на следующих этапах.</p></section>':'<section class="panel"><h2>'+escape(title[page])+'</h2><p>Подключение рабочих данных предусмотрено на следующем этапе разработки.</p></section>'}));
+    CONTENT:['events','promotions','news'].includes(page)?'<section class="panel" data-publications aria-label="Управление публикациями"><p role="status">Загрузка публикаций…</p></section>':page==='dashboard'?'<section class="panel"><h2>Рабочее пространство</h2><p>Вход выполнен. Доступны разделы согласно вашей роли.</p><p class="muted">Рабочие данные и операции будут подключены на следующих этапах.</p></section>':'<section class="panel"><h2>'+escape(title[page])+'</h2><p>Подключение рабочих данных предусмотрено на следующем этапе разработки.</p></section>'}));
 }
 const csrfErrorView = root => template(root,'auth-csrf-error.html');
 const loginStatusView = (root,message)=>template(root,'auth-status.html').then(html=>substitute(html,{MESSAGE:escape(message)}));

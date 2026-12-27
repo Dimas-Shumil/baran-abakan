@@ -2,8 +2,7 @@ import { initSelectFields } from './modules/select-field.js';
 import { initBooking } from './modules/booking.js';
 import { initHeader } from './components/header.js';
 import { initHeroEvent } from './components/hero-event.js';
-import { fetchDemoEvents } from './modules/demo-api.js';
-import { initEvents } from './components/events.js';
+import { fetchNearestEvent } from './modules/public-content.js';
 import { initScrollPalette } from './modules/scroll-palette.js';
 import { initAboutDisclosure } from './components/about.js';
 import { initAboutMosaic } from './components/about-mosaic.js';
@@ -20,12 +19,7 @@ if (about) {
 
 const hero = document.querySelector('#hero');
 initHeroEvent(hero?.querySelector('[data-hero-event]'), {
-  fetchEvents: fetchDemoEvents,
-  locale: document.documentElement.lang === 'en' ? 'en' : 'ru'
-});
-
-initEvents(document.querySelector('[data-events-preview]'), {
-  fetchEvents: fetchDemoEvents,
+  fetchEvents: () => fetchNearestEvent(document.documentElement.lang),
   locale: document.documentElement.lang === 'en' ? 'en' : 'ru'
 });
 

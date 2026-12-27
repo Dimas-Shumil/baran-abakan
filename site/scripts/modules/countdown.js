@@ -1,6 +1,6 @@
 export function pickNearestEvent(events, now = Date.now()) {
   return events
-    .filter(event => event.published === true && Number.isFinite(Date.parse(event.startAt)) && Date.parse(event.startAt) > now)
+    .filter(event => event.published === true && Number.isFinite(Date.parse(event.startAt)) && Date.parse(event.startAt) > now && (!event.visibleUntil || Date.parse(event.visibleUntil) > now))
     .sort((a, b) => Date.parse(a.startAt) - Date.parse(b.startAt))[0] ?? null;
 }
 

@@ -158,6 +158,8 @@ model AdminAuditEvent {
   employeeId String? @db.Uuid
   employee Employee? @relation(fields: [employeeId], references: [id], onDelete: SetNull)
   action String
+  objectType String? @db.VarChar(32)
+  objectId String? @db.Uuid
   createdAt DateTime @default(now()) @db.Timestamptz(3)
   @@index([createdAt])
   @@index([employeeId])
@@ -168,4 +170,54 @@ model AdminLoginThrottle {
   count Int @default(0)
   expiresAt DateTime @db.Timestamptz(3)
   @@index([expiresAt])
+}
+
+
+enum PublicationType {
+  EVENT
+  PROMOTION
+  NEWS
+}
+
+enum PublicationStatus {
+  DRAFT
+  PUBLISHED
+  ARCHIVED
+}
+
+enum PublicationLocale {
+  RU
+  EN
+}
+
+model Publication {
+  id String @id @default(uuid()) @db.Uuid
+  type PublicationType
+  status PublicationStatus @default(DRAFT)
+  publishedAt DateTime? @db.Timestamptz(3)
+  visibleFrom DateTime? @db.Timestamptz(3)
+  visibleUntil DateTime? @db.Timestamptz(3)
+  eventStartsAt DateTime? @db.Timestamptz(3)
+  imagePath String? @db.VarChar(256)
+  version Int @default(1)
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt DateTime @updatedAt @db.Timestamptz(3)
+  translations PublicationTranslation[]
+  @@unique([id, type])
+  @@index([type, status, publishedAt])
+  @@index([type, status, eventStartsAt])
+  @@index([status, visibleUntil])
+}
+
+model PublicationTranslation {
+  id String @id @default(uuid()) @db.Uuid
+  publicationId String @db.Uuid
+  type PublicationType
+  publication Publication @relation(fields: [publicationId, type], references: [id, type], onDelete: Cascade)
+  locale PublicationLocale
+  title String @default("") @db.VarChar(150)
+  description String @default("") @db.Text
+  slug String? @db.VarChar(120)
+  @@unique([publicationId, locale])
+  @@unique([type, locale, slug])
 }

@@ -13,6 +13,8 @@ const pages = new Map([
   ['/en/events', 'public/en/events.html'],
   ['/promotions', 'public/promotions.html'],
   ['/news', 'public/news.html'],
+  ['/en/promotions', 'public/en/promotions.html'],
+  ['/en/news', 'public/en/news.html'],
   ['/privacy', 'public/privacy.html'],
   ['/en/privacy', 'public/en/privacy.html'],
   ['/demo-data/events.json', 'demo-data/events.json']

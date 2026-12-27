@@ -22,8 +22,8 @@ function createDatabase(config) {
       try {
         await verify();
         const [row] = await client.$queryRaw`SELECT
-          (SELECT count(*) = 7 FROM unnest(ARRAY['RestaurantSettings','WorkingHours','ScheduleException',
-            'Hall','Table','Booking','TableOccupancy']) AS names(name)
+          (SELECT count(*) = 9 FROM unnest(ARRAY['RestaurantSettings','WorkingHours','ScheduleException',
+            'Hall','Table','Booking','TableOccupancy','Publication','PublicationTranslation']) AS names(name)
             WHERE to_regclass(format('public.%I', name)) IS NOT NULL) AS schema_ready,
           EXISTS (SELECT 1 FROM pg_constraint WHERE conname='table_occupancy_no_overlap'
             AND conrelid=to_regclass('public."TableOccupancy"') AND contype='x') AS exclusion`;

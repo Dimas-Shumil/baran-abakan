@@ -1,3 +1,4 @@
+import { initPublications } from './publications.js';
 // Навигация защищённых страниц остаётся бесшовной; каждый переход проверяет сервер.
 const mobile = matchMedia('(max-width: 1024px)');
 const sidebar = document.querySelector('.sidebar');
@@ -15,6 +16,8 @@ scrim.addEventListener('click',()=>menu());
 mobile.addEventListener('change',()=>menu());
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){menu();toggle.focus();}});
 let controller;
+let contentController=new AbortController();
+initPublications(document.querySelector('#main'),contentController.signal);
 async function navigate(url, push=true) {
   controller?.abort();
   const current=new AbortController(); controller=current;
@@ -25,7 +28,10 @@ async function navigate(url, push=true) {
     if(current.signal.aborted)return;
     const main=next.querySelector('#main');
     if(!main||!next.body.classList.contains('auth-view'))return location.assign(url);
+    contentController.abort();
+    contentController=new AbortController();
     document.querySelector('#main').replaceChildren(...main.childNodes);
+    initPublications(document.querySelector('#main'),contentController.signal);
     document.title=next.title;
     document.querySelectorAll('[data-nav]').forEach(a=>{if(a.href===response.url)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');});
     if(push)history.pushState(null,'',url);
