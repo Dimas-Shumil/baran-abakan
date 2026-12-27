@@ -1,3 +1,4 @@
+import { initBookingManagement } from './booking-management.js';
 import { initBookingFoundation } from './booking-foundation.js';
 import { initPublications } from './publications.js';
 // Навигация защищённых страниц остаётся бесшовной; каждый переход проверяет сервер.
@@ -20,6 +21,7 @@ let controller;
 let contentController=new AbortController();
 initPublications(document.querySelector('#main'),contentController.signal);
 initBookingFoundation(document.querySelector('#main'),contentController.signal);
+initBookingManagement(document.querySelector('#main'),contentController.signal);
 async function navigate(url, push=true) {
   controller?.abort();
   const current=new AbortController(); controller=current;
@@ -35,6 +37,7 @@ async function navigate(url, push=true) {
     document.querySelector('#main').replaceChildren(...main.childNodes);
     initPublications(document.querySelector('#main'),contentController.signal);
 initBookingFoundation(document.querySelector('#main'),contentController.signal);
+initBookingManagement(document.querySelector('#main'),contentController.signal);
     document.title=next.title;
     document.querySelectorAll('[data-nav]').forEach(a=>{if(a.href===response.url)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');});
     if(push)history.pushState(null,'',url);

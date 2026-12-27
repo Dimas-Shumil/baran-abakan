@@ -130,4 +130,4 @@ function isOverlap(e) {
   return e?.code==='23P01'||e?.meta?.code==='23P01'||e?.meta?.driverAdapterError?.cause?.originalCode==='23P01'||
     e?.cause?.originalCode==='23P01'||(e?.code==='P2004'&&JSON.stringify(e.meta??{}).includes('table_occupancy_no_overlap'));
 }
-module.exports={BookingError,parseBooking,createBookingService,isOverlap,expiryDeadline};
+module.exports={BookingError,parseBooking,createBookingService,isOverlap,expiryDeadline,lockSettings,expireInTransaction,transactionOptions};

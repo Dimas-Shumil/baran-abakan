@@ -70,3 +70,16 @@ select:not([multiple]):not([size]),select:not([multiple])[size="1"] {
 .booking-state[data-state=busy],.booking-admin-point[data-state=busy] { background:#f5cdcf;color:#721b24; }
 .booking-state[data-state=blocked],.booking-admin-point[data-state=blocked],.booking-state[data-state=unavailable],.booking-admin-point[data-state=unavailable] { background:#d9ddda;color:#424b45; }
 @media(max-width:520px){.booking-config-grid,.booking-config-tables { grid-template-columns:1fr; }.booking-config-row > label { flex-basis:42%; }}
+
+/* Управление бронированиями в защищённой панели. */
+[data-booking-management] { display:grid; gap:16px; }
+.booking-management-row { display:flex; justify-content:space-between; align-items:center; gap:12px; padding:14px 0; border-top:1px solid var(--line); }
+.booking-management-row p { margin:4px 0; overflow-wrap:anywhere; }
+.booking-management-actions { display:flex; flex-wrap:wrap; gap:8px; align-items:center; }
+.booking-management-status { display:inline-block; padding:4px 10px; border-radius:6px; background:#e9e9e9; color:#303733; }
+.booking-management-status[data-status=NEW] { background:#f6dfa3;color:#603f00; }
+.booking-management-status[data-status=CONFIRMED] { background:#d6efde;color:#164b2e; }
+.booking-management-form:empty { display:none; }
+.booking-management-form { border:1px solid var(--line); padding:16px; border-radius:8px; }
+.booking-management-form form { display:grid;gap:12px; }
+@media(max-width:700px){.booking-management-row { align-items:flex-start; flex-direction:column; }.booking-management-actions .btn { white-space:normal; }}

@@ -31,7 +31,7 @@ function settingsForm(root,data,signal){
   for(const [key,label,min,max] of specs){controls[key]=number(s[key],min,max);grid.append(field(label,controls[key]));}
   const step=el('select');for(const n of [15,30])step.append(new Option(n+' минут',n));step.value=s.bookingSlotMinutes;grid.append(field('Шаг времени',step));
   const online=check(s.onlineBookingEnabled);
-  form.append(el('h2','Параметры бронирования'),grid,field('Показывать доступность на сайте',online),el('p','Приём заявок ещё не подключён. Изменение длительности конкретной брони будет доступно хостес на следующем этапе.',{class:'muted'}));
+  form.append(el('h2','Параметры бронирования'),grid,field('Показывать доступность на сайте',online),el('p','Приём онлайн-заявок зависит от настроек и окружения. Длительность конкретного визита можно изменить при подтверждении или создании брони.',{class:'muted'}));
   const weekly=el('div'),special=el('div'),weeklyRows=[],specialRows=[];
   function weeklyRow(row){
     const wrapper=el('div',null,{class:'booking-config-row'}),day=el('select');
