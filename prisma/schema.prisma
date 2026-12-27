@@ -1,1 +1,128 @@
-// Схема PostgreSQL. Модели и конфигурация будут определены на этапе технической архитектуры.
+generator client {
+  provider = "prisma-client-js"
+  output   = "../generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum BookingStatus {
+  NEW
+  CONFIRMED
+  CANCELLED
+}
+
+enum BookingSource {
+  ONLINE
+  MANUAL
+}
+
+enum OccupancyType {
+  HOLD
+  RESERVATION
+  OCCUPIED
+  BLOCKED
+}
+
+model RestaurantSettings {
+  id Int @id @default(1)
+  name String
+  timezone String @default("Asia/Krasnoyarsk")
+  visitDurationMinutes Int @default(90)
+  confirmationTimeoutMinutes Int @default(15)
+  cleanupDurationMinutes Int @default(15)
+  bookingHorizonDays Int @default(30)
+  onlineBookingEnabled Boolean @default(false)
+  menuUrl String?
+  phone String?
+  address String?
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt DateTime @updatedAt @db.Timestamptz(3)
+}
+
+model WorkingHours {
+  id String @id @default(uuid()) @db.Uuid
+  weekday Int
+  opensMinute Int
+  closesMinute Int
+  @@unique([weekday, opensMinute])
+}
+
+model ScheduleException {
+  id String @id @default(uuid()) @db.Uuid
+  date DateTime @unique @db.Date
+  closed Boolean @default(false)
+  opensMinute Int?
+  closesMinute Int?
+}
+
+model Hall {
+  id String @id @default(uuid()) @db.Uuid
+  name String
+  sortOrder Int @default(0)
+  active Boolean @default(true)
+  tables Table[]
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt DateTime @updatedAt @db.Timestamptz(3)
+}
+
+model Table {
+  id String @id @default(uuid()) @db.Uuid
+  hallId String @db.Uuid
+  hall Hall @relation(fields: [hallId], references: [id], onDelete: Restrict)
+  number String
+  capacity Int
+  layout Json?
+  onlineBookingEnabled Boolean @default(false)
+  active Boolean @default(true)
+  requestedBookings Booking[] @relation("RequestedTable")
+  assignedBookings Booking[] @relation("AssignedTable")
+  occupancies TableOccupancy[]
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt DateTime @updatedAt @db.Timestamptz(3)
+  @@unique([hallId, number])
+}
+
+model Booking {
+  id String @id @default(uuid()) @db.Uuid
+  guestName String
+  guestPhone String
+  guestCount Int
+  startsAt DateTime @db.Timestamptz(3)
+  endsAt DateTime @db.Timestamptz(3)
+  requestedTableId String? @db.Uuid
+  requestedTable Table? @relation("RequestedTable", fields: [requestedTableId], references: [id], onDelete: Restrict)
+  assignedTableId String? @db.Uuid
+  assignedTable Table? @relation("AssignedTable", fields: [assignedTableId], references: [id], onDelete: Restrict)
+  status BookingStatus @default(NEW)
+  source BookingSource
+  expiresAt DateTime? @db.Timestamptz(3)
+  confirmedAt DateTime? @db.Timestamptz(3)
+  cancelledAt DateTime? @db.Timestamptz(3)
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt DateTime @updatedAt @db.Timestamptz(3)
+  occupancies TableOccupancy[]
+  @@index([status, startsAt])
+  @@index([status, expiresAt])
+  @@index([requestedTableId])
+  @@index([assignedTableId])
+}
+
+model TableOccupancy {
+  id String @id @default(uuid()) @db.Uuid
+  tableId String @db.Uuid
+  table Table @relation(fields: [tableId], references: [id], onDelete: Restrict)
+  bookingId String? @db.Uuid
+  booking Booking? @relation(fields: [bookingId], references: [id], onDelete: Restrict)
+  type OccupancyType
+  startsAt DateTime @db.Timestamptz(3)
+  endsAt DateTime @db.Timestamptz(3)
+  blockedUntil DateTime @db.Timestamptz(3)
+  releasedAt DateTime? @db.Timestamptz(3)
+  cancelledAt DateTime? @db.Timestamptz(3)
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt DateTime @updatedAt @db.Timestamptz(3)
+  @@index([bookingId])
+  @@index([tableId, startsAt])
+}

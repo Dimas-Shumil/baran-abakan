@@ -1,0 +1,47 @@
+'use strict';
+
+const { assertIdentity } = require('./database-safety');
+
+function createDatabase(config) {
+  if (!config.database) throw new Error('DATABASE_URL is required');
+  const { PrismaClient } = require('../generated/prisma');
+  const { PrismaPg } = require('@prisma/adapter-pg');
+  const { url, target, ...options } = config.database;
+  const adapter = new PrismaPg({ connectionString: url, ...options,
+    options: '-c timezone=UTC -c search_path=public' });
+  const client = new PrismaClient({ adapter });
+  let closing = false;
+  let readiness;
+  let disconnect;
+  async function verify() {
+    await assertIdentity(sql => client.$queryRawUnsafe(sql), target);
+  }
+  function ready() {
+    if (closing) return Promise.resolve(false);
+    if (!readiness) readiness = (async () => {
+      try {
+        await verify();
+        const [row] = await client.$queryRaw`SELECT
+          (SELECT count(*) = 7 FROM unnest(ARRAY['RestaurantSettings','WorkingHours','ScheduleException',
+            'Hall','Table','Booking','TableOccupancy']) AS names(name)
+            WHERE to_regclass(format('public.%I', name)) IS NOT NULL) AS schema_ready,
+          EXISTS (SELECT 1 FROM pg_constraint WHERE conname='table_occupancy_no_overlap'
+            AND conrelid=to_regclass('public."TableOccupancy"') AND contype='x') AS exclusion`;
+        if (!row?.schema_ready || !row.exclusion) return false;
+        const settings = await client.restaurantSettings.findUnique({ where: { id: 1 }, select: { id: true } });
+        return !closing && !!settings;
+      } catch { return false; }
+    })().finally(() => { readiness = undefined; });
+    return readiness;
+  }
+  return {
+    client, verify, ready,
+    stop() { closing = true; },
+    close() {
+      closing = true;
+      return disconnect ||= client.$disconnect();
+    }
+  };
+}
+
+module.exports = { createDatabase };

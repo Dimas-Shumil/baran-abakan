@@ -36,7 +36,7 @@ after(async () => {
 });
 
 test('Конфигурация: безопасные значения и проверка окружения', () => {
-  assert.deepEqual(readConfig({}), { nodeEnv: 'development', port: 3101, host: '127.0.0.1', demoEnabled: true });
+  assert.deepEqual(readConfig({}), { nodeEnv: 'development', appEnv: 'development', database: null, port: 3101, host: '127.0.0.1', demoEnabled: true });
   assert.equal(readConfig({ NODE_ENV: 'production', PORT: '3110' }).demoEnabled, false);
   for (const PORT of ['0', '65536', '-1', '123x', '1e3', '3.5']) {
     assert.throws(() => readConfig({ PORT }), /PORT/);

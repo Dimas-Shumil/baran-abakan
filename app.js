@@ -9,7 +9,7 @@ const { requestContext } = require('./middleware/request-context');
 const { notFound, methodNotAllowed, errorHandler } = require('./middleware/errors');
 const { publicRoutes } = require('./routes/public.routes');
 
-function createApp({ config = readConfig(), logger = console } = {}) {
+function createApp({ config = readConfig(), logger = console, database = null } = {}) {
   const app = express();
   app.disable('x-powered-by');
   app.set('case sensitive routing', true);
@@ -49,12 +49,19 @@ function createApp({ config = readConfig(), logger = console } = {}) {
     next();
   });
 
-  // Проверка доступности процесса; готовность БД появится на этапе 03.2.2.
+  // Проверка доступности процесса не зависит от БД.
   app.get('/health', (req, res) => {
     res.setHeader('Cache-Control', 'no-store');
     res.json({ status: 'ok', service: 'limerick-baran' });
   });
   app.all('/health', methodNotAllowed);
+  app.get('/ready', async (req, res) => {
+    res.setHeader('Cache-Control', 'no-store');
+    let ready = false;
+    try { ready = !!(database && await database.ready()); } catch { /* Без деталей подключения. */ }
+    res.status(ready ? 200 : 503).json({ status: ready ? 'ready' : 'not_ready', service: 'limerick-baran' });
+  });
+  app.all('/ready', methodNotAllowed);
 
   // Защищённые HTML пока вообще не доступны по HTTP.
   // API бронирования и административные маршруты намеренно отсутствуют.
