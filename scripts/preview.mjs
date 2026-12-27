@@ -23,7 +23,7 @@ const server = http.createServer(async (req, res) => {
     if (!['GET', 'HEAD'].includes(req.method)) { res.writeHead(405).end(); return; }
     const url = new URL(req.url, 'http://127.0.0.1');
     const pathname = decodeURIComponent(url.pathname);
-    const allowedAsset = /^\/site\/(?:css|fonts|img|scripts|menu)\/[\w./-]+$/.test(pathname) && !pathname.split('/').includes('..') && pathname.split('/').every(part => !part.startsWith('.'));
+    const allowedAsset = /^\/site\/(?:css|fonts|img|scripts|menu)\/[\w./-]+$/.test(pathname) && !pathname.split('/').includes('..') && !pathname.split('/').some(part => part.replace(/[ .]+$/g, '').toLowerCase() === 'admin') && pathname.split('/').every(part => !part.startsWith('.'));
     const relative = pages.get(pathname) ?? (allowedAsset ? pathname.slice(1) : null);
     if (!relative || !Object.hasOwn(mime, path.extname(relative))) { res.writeHead(404).end('Not found'); return; }
     const file = await readFile(path.join(root, relative));

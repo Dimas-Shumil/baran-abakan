@@ -9,6 +9,7 @@
   },
   "scripts": {
     "build:css": "sass --no-source-map site/styles/main.scss site/css/main.css && sass --style=compressed --no-source-map site/styles/main.scss site/css/main.min.css",
+    "build:admin:css": "sass --no-source-map site/styles/admin/admin.scss site/css/admin/admin.css",
     "watch:css": "sass --watch --no-source-map site/styles/main.scss:site/css/main.min.css",
     "preview": "node scripts/preview.mjs",
     "test": "node --test tests/*.test.mjs",
@@ -16,6 +17,7 @@
     "prepreview": "npm run build:components",
     "start": "node --env-file-if-exists=.env server.js",
     "dev": "node --watch --env-file-if-exists=.env server.js",
+    "dev:admin": "node --watch --env-file-if-exists=.env server.js --admin-preview",
     "db:generate": "prisma generate",
     "db:validate": "prisma validate",
     "db:migrate": "node scripts/database-migrate.mjs deploy",
@@ -24,7 +26,10 @@
     "db:check": "node scripts/database-check.mjs",
     "test:db": "node scripts/database-test.mjs",
     "postinstall": "prisma generate",
-    "start:acceptance": "node --env-file=.env.acceptance server.js"
+    "start:acceptance": "node --env-file=.env.acceptance server.js",
+    "auth:owner": "node scripts/create-owner.cjs",
+    "auth:change-login": "node scripts/change-login.cjs",
+    "auth:setup": "node scripts/configure-local-auth.cjs"
   },
   "dependencies": {
     "@prisma/adapter-pg": "7.10.1",
@@ -32,6 +37,7 @@
     "dotenv": "18.0.10",
     "ejs": "7.0.2",
     "express": "5.3.0",
+    "express-session": "1.19.0",
     "helmet": "9.0.0",
     "pg": "8.23.1"
   },

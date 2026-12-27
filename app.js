@@ -8,6 +8,8 @@ const { readConfig } = require('./config/env');
 const { requestContext } = require('./middleware/request-context');
 const { notFound, methodNotAllowed, errorHandler } = require('./middleware/errors');
 const { publicRoutes } = require('./routes/public.routes');
+const { adminRoutes } = require('./routes/admin.routes');
+const { adminAuthRoutes } = require('./routes/admin-auth.routes');
 
 function createApp({ config = readConfig(), logger = console, database = null } = {}) {
   const app = express();
@@ -15,7 +17,8 @@ function createApp({ config = readConfig(), logger = console, database = null } 
   app.set('case sensitive routing', true);
   app.set('strict routing', true);
   // Доверие к прокси включается отдельно при настройке Nginx.
-  app.set('trust proxy', false);
+  app.set('trust proxy', config.auth?.secure && config.nodeEnv === 'production' ? 'loopback' : false);
+  if (config.auth) app.locals.adminOrigin = config.auth.origin;
 
   // Подготовка SSR. Текущие HTML выдаются без изменения; динамические
   // шаблоны подключаются по мере реализации соответствующих модулей.
@@ -63,8 +66,13 @@ function createApp({ config = readConfig(), logger = console, database = null } 
   });
   app.all('/ready', methodNotAllowed);
 
-  // Защищённые HTML пока вообще не доступны по HTTP.
-  // API бронирования и административные маршруты намеренно отсутствуют.
+  // Настоящая авторизация исключает локальный режим предпросмотра.
+  if (config.auth) {
+    if (!database?.client) throw new Error('Admin authentication requires database');
+    app.use(adminAuthRoutes(__dirname, config, database.client));
+  } else {
+    app.use(adminRoutes(__dirname, config));
+  }
   app.use(publicRoutes(__dirname, config));
   app.use(notFound);
   app.use(errorHandler(logger));

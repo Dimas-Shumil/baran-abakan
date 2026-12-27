@@ -3,7 +3,7 @@
 const { validateTarget, targets } = require('./database-safety');
 
 // Единая конфигурация приложения.
-function readConfig(env = process.env) {
+function readConfig(env = process.env, { adminPreview = false } = {}) {
   const nodeEnv = env.NODE_ENV || 'development';
   if (!['development', 'test', 'production'].includes(nodeEnv)) {
     throw new Error('NODE_ENV должен быть development, test или production');
@@ -38,13 +38,26 @@ function readConfig(env = process.env) {
     statement_timeout: integer('DB_STATEMENT_TIMEOUT_MS', 10000, 100, 60000)
   }) : null;
 
+  let auth;
+  if (env.AUTH_SESSION_SECRET || env.AUTH_ORIGIN) {
+    if (!/^[a-f0-9]{64,}$/i.test(env.AUTH_SESSION_SECRET || '') || env.AUTH_SESSION_SECRET.length % 2 !== 0 || !database) throw new Error('Invalid auth secret or database');
+    let origin;
+    try { origin = new URL(env.AUTH_ORIGIN); } catch { throw new Error('Invalid AUTH_ORIGIN'); }
+    const secure = nodeEnv === 'production';
+    if (origin.origin !== env.AUTH_ORIGIN || origin.username || origin.password ||
+        (secure ? origin.protocol !== 'https:' : !['http:', 'https:'].includes(origin.protocol) || !['localhost','127.0.0.1'].includes(origin.hostname) || Number(origin.port || (origin.protocol === 'https:' ? 443 : 80)) !== port)) throw new Error('Invalid AUTH_ORIGIN');
+    auth = Object.freeze({ secret: env.AUTH_SESSION_SECRET, origin: origin.origin, secure: origin.protocol === 'https:' });
+  }
+
   return Object.freeze({
+    ...(auth ? { auth } : {}),
     nodeEnv,
     appEnv,
     database,
     port,
     host: '127.0.0.1',
-    demoEnabled: nodeEnv !== 'production' && appEnv !== 'acceptance'
+    demoEnabled: nodeEnv !== 'production' && appEnv !== 'acceptance',
+    adminPreview: !auth && adminPreview === true && nodeEnv === 'development' && appEnv === 'development'
   });
 }
 

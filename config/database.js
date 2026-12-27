@@ -28,6 +28,14 @@ function createDatabase(config) {
           EXISTS (SELECT 1 FROM pg_constraint WHERE conname='table_occupancy_no_overlap'
             AND conrelid=to_regclass('public."TableOccupancy"') AND contype='x') AS exclusion`;
         if (!row?.schema_ready || !row.exclusion) return false;
+        if (config.auth) {
+          const [auth] = await client.$queryRaw`SELECT
+            to_regclass('public."Employee"') IS NOT NULL AND
+            to_regclass('public."AdminSession"') IS NOT NULL AND
+            to_regclass('public."AdminAuditEvent"') IS NOT NULL AND
+            to_regclass('public."AdminLoginThrottle"') IS NOT NULL AS ready`;
+          if (!auth?.ready) return false;
+        }
         const settings = await client.restaurantSettings.findUnique({ where: { id: 1 }, select: { id: true } });
         return !closing && !!settings;
       } catch { return false; }

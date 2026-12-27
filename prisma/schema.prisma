@@ -126,3 +126,46 @@ model TableOccupancy {
   @@index([bookingId])
   @@index([tableId, startsAt])
 }
+
+enum EmployeeRole {
+  OWNER
+  MANAGER
+  ADMIN
+}
+
+model Employee {
+  id String @id @default(uuid()) @db.Uuid
+  username String @unique
+  displayName String
+  passwordHash String
+  role EmployeeRole
+  active Boolean @default(true)
+  authVersion Int @default(1)
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt DateTime @updatedAt @db.Timestamptz(3)
+  auditEvents AdminAuditEvent[]
+}
+
+model AdminSession {
+  id String @id @db.VarChar(64)
+  data Json
+  expiresAt DateTime @db.Timestamptz(3)
+  @@index([expiresAt])
+}
+
+model AdminAuditEvent {
+  id String @id @default(uuid()) @db.Uuid
+  employeeId String? @db.Uuid
+  employee Employee? @relation(fields: [employeeId], references: [id], onDelete: SetNull)
+  action String
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+  @@index([createdAt])
+  @@index([employeeId])
+}
+
+model AdminLoginThrottle {
+  key String @id @db.VarChar(64)
+  count Int @default(0)
+  expiresAt DateTime @db.Timestamptz(3)
+  @@index([expiresAt])
+}

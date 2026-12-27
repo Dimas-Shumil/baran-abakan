@@ -46,7 +46,7 @@ function publicRoutes(root, config) {
     router.use('/site/' + directory, (req, res, next) => {
       if (!['GET', 'HEAD'].includes(req.method)) return methodNotAllowed(req, res);
       const decoded = decodeURIComponent(req.path);
-      if (decoded.includes('\\') || decoded.split('/').some(part => part.startsWith('.')) ||
+      if (decoded.includes('\\') || decoded.split('/').some(part => part.startsWith('.') || part.replace(/[ .]+$/g, '').toLowerCase() === 'admin') ||
           !extensions.includes(path.extname(decoded).toLowerCase())) {
         return notFound(req, res);
       }

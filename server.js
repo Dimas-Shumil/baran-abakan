@@ -5,13 +5,19 @@ const { createDatabase } = require('./config/database');
 const { createApp } = require('./app');
 
 function main() {
-  const config = readConfig();
+  // npm run dev:admin явно включает локальный Admin UI; обычные dev и start его не включают.
+  const config = readConfig(process.env, { adminPreview: process.argv.slice(2).includes('--admin-preview') });
   const database = createDatabase(config);
   const app = createApp({ config, database });
   const server = app.listen(config.port, config.host, () => {
     console.info(JSON.stringify({
       event: 'server_started', host: config.host, port: config.port, environment: config.nodeEnv
     }));
+    if (config.nodeEnv === 'development' && config.appEnv === 'development') {
+      console.info('Server started on http://localhost:' + config.port);
+      if (config.auth) console.info('Admin UI: ' + config.auth.origin + '/admin');
+      else if (config.adminPreview) console.info('Admin UI: http://localhost:' + config.port + '/admin');
+    }
   });
   let stopping = false;
   function shutdown(signal, failed = false) {
