@@ -26,7 +26,7 @@ test('capacity filtering never asserts a table is occupied',()=>{
   assert.ok(result.tables.every(t=>['available','unavailable'].includes(t.status)));
   assert.equal(previewAvailability({guests:13},now).tables.filter(t=>t.status==='available').length,0);
 });
-test('local contact validation and no calls to a booking backend or persistent storage',async()=>{
+test('local contact validation; preview stays local and does not persist contacts',async()=>{
   assert.ok(validContact('Тестовый гость','+7 (999) 000-00-00'));
   assert.ok(!validContact('А','123'));
   const js=await readFile(new URL('../site/scripts/modules/booking.js',import.meta.url),'utf8');

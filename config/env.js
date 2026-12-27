@@ -49,7 +49,10 @@ function readConfig(env = process.env, { adminPreview = false } = {}) {
     auth = Object.freeze({ secret: env.AUTH_SESSION_SECRET, origin: origin.origin, secure: origin.protocol === 'https:' });
   }
 
+  const bookingSecret = env.BOOKING_RATE_SECRET || auth?.secret;
+  if (bookingSecret && !/^(?:[a-f0-9]{2}){32,}$/i.test(bookingSecret)) throw new Error('Invalid booking rate secret');
   return Object.freeze({
+    booking: Object.freeze({ secret: bookingSecret, enabled: !!bookingSecret && appEnv !== 'production' }),
     ...(auth ? { auth } : {}),
     nodeEnv,
     appEnv,

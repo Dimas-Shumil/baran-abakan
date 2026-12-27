@@ -65,13 +65,14 @@ test('settings writes use version checks, transaction and audit, stale request d
   await assert.rejects(createBookingFoundation({$transaction:fn=>fn(tx)}).updateSettings(payload,'actor'),{status:409});
   assert.deepEqual(calls,['version']);
 });
-test('live fetch never falls back to prototype on failure; no booking write is made',async()=>{
+test('live availability never falls back to prototype on failure',async()=>{
   let called;
   await assert.rejects(fetchAvailability({date:'2026-12-27',time:'18:00',guests:2},undefined,async(url,options)=>{called={url,options};return {ok:false};}));
   assert.match(called.url,/^\/api\/v1\/booking\/availability\?/);
   assert.equal(called.options.method,undefined);
   const js=await readFile(new URL('../site/scripts/modules/booking.js',import.meta.url),'utf8');
-  assert.match(js,/if\(live\|\|!ready/);
+  assert.match(js,/if\(!live\)/);
+  assert.match(js,/sendBooking\(attempt.payload,attempt.key\)/);
 });
 test('without database availability fails closed; public production page never displays prototype availability',async()=>{
   const server=createApp({config:readConfig({NODE_ENV:'production'}),logger:{info(){},error(){}}}).listen(0,'127.0.0.1');
@@ -79,7 +80,7 @@ test('without database availability fails closed; public production page never d
   try{
     assert.equal((await fetch(url+'/api/v1/booking/availability')).status,503);
     assert.equal((await fetch(url+'/api/v1/booking/availability',{method:'POST'})).status,405);
-    assert.equal((await fetch(url+'/api/v1/bookings',{method:'POST'})).status,404);
+    assert.equal((await fetch(url+'/api/v1/bookings',{method:'POST'})).status,503);
     assert.equal((await fetch(url+'/api/v1/admin/booking/settings')).status,404);
     assert.equal((await fetch(url+'/site/scripts/admin/booking-foundation.js')).status,404);
     assert.match(await (await fetch(url+'/')).text(),/data-booking-mode="live"/);

@@ -36,7 +36,7 @@ after(async () => {
 });
 
 test('Конфигурация: безопасные значения и проверка окружения', () => {
-  assert.deepEqual(readConfig({}), { nodeEnv: 'development', appEnv: 'development', database: null, port: 3101, host: '127.0.0.1', demoEnabled: true, adminPreview: false });
+  assert.deepEqual(readConfig({}), { booking: {enabled:false, secret:undefined}, nodeEnv: 'development', appEnv: 'development', database: null, port: 3101, host: '127.0.0.1', demoEnabled: true, adminPreview: false });
   assert.equal(readConfig({ NODE_ENV: 'production', PORT: '3110' }).demoEnabled, false);
   for (const PORT of ['0', '65536', '-1', '123x', '1e3', '3.5']) {
     assert.throws(() => readConfig({ PORT }), /PORT/);
@@ -129,14 +129,14 @@ test('Заголовки безопасности не блокируют Янд
   assert.equal(response.headers.get('x-robots-tag'), 'noindex, nofollow');
 });
 
-test('API-заглушки не принимают реальную бронь и возвращают безопасную ошибку', async () => {
+test('API без БД не принимает реальную бронь и возвращает безопасную ошибку', async () => {
   const response = await fetch(dev + '/api/v1/bookings', {
     method: 'POST', headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ name: 'Private guest', phone: '+79991234567' })
   });
-  assert.equal(response.status, 404);
+  assert.equal(response.status, 503);
   assert.deepEqual(await response.json(), {
-    error: { code: 'NOT_FOUND', message: 'Not found', requestId: response.headers.get('x-request-id') }
+    error: { code: 'BOOKING_UNAVAILABLE', message: 'Приём заявок временно недоступен.', requestId: response.headers.get('x-request-id') }
   });
   assert.equal(response.headers.get('cache-control'), 'no-store');
 });

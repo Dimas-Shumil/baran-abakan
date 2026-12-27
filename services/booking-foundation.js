@@ -114,7 +114,7 @@ async function config(tx){
   const rows=await tx.scheduleException.findMany({select:{date:true,closed:true,opensMinute:true,closesMinute:true},orderBy:{date:'asc'}});
   return {settings,workingHours,exceptions:rows.map(x=>({...x,date:dateString(x.date.getTime())}))};
 }
-function createBookingFoundation(client){
+function createBookingFoundation(client,{acceptingBookings=false}={}){
   const snapshot = action => client.$transaction(action,{isolationLevel:'RepeatableRead'});
   async function getSettings(){return snapshot(config);}
   async function getHalls(){return snapshot(async tx=>({version:versionOf(await settingsFrom(tx)),halls:await tx.hall.findMany({where:{planKey:{in:knownPlans}},select:hallSelect,orderBy:{sortOrder:'asc'}})}));}
@@ -164,11 +164,11 @@ function createBookingFoundation(client){
         occupancies=await tx.tableOccupancy.findMany({where:{tableId:{in:halls.flatMap(h=>h.tables.map(t=>t.id))},cancelledAt:null,startsAt:{lt:blockedUntil},blockedUntil:{gt:start},
           NOT:{type:'HOLD',booking:{is:{status:'NEW',expiresAt:{lte:now}}}}},select:{tableId:true,type:true}});
       }
-      const tables=halls.flatMap(h=>h.tables.map(t=>({id:Number(t.number),zone:h.planKey,capacity:staff||enabled&&h.active&&t.active&&t.onlineBookingEnabled?t.capacity:null,status:time?tableState(t,h,occupancies.filter(x=>x.tableId===t.id),parsed.guests,staff):'unavailable'})));
+      const tables=halls.flatMap(h=>h.tables.map(t=>({id:Number(t.number),tableId:t.id,zone:h.planKey,capacity:staff||enabled&&h.active&&t.active&&t.onlineBookingEnabled?t.capacity:null,status:time?tableState(t,h,occupancies.filter(x=>x.tableId===t.id),parsed.guests,staff):'unavailable'})));
       const maxGuests=Math.max(0,...tables.map(t=>t.capacity??0));
-      return {minDate:parsed.minDate,maxDate:parsed.maxDate,date,time,guests:parsed.guests,slots,tables,maxGuests,enabled,acceptingBookings:false,visitDurationMinutes:settings.visitDurationMinutes,cleanupDurationMinutes:settings.cleanupDurationMinutes};
+      return {minDate:parsed.minDate,maxDate:parsed.maxDate,date,time,guests:parsed.guests,slots,tables,maxGuests,enabled,acceptingBookings:!staff&&enabled&&acceptingBookings,visitDurationMinutes:settings.visitDurationMinutes,cleanupDurationMinutes:settings.cleanupDurationMinutes};
     });
   }
   return {getSettings,getHalls,updateSettings,updateHalls,availability};
 }
-module.exports={BookingConfigError,createBookingFoundation,parseSettings,slotsForDate,parseQuery,tableState,dateBounds};
+module.exports={BookingConfigError,createBookingFoundation,parseSettings,slotsForDate,parseQuery,tableState,dateBounds,config,knownPlans};

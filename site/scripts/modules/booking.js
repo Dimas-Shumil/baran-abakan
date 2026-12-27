@@ -1,6 +1,7 @@
 import { plans, zoneFor, photoFor } from './booking-data.js';
 import { previewAvailability, validContact } from './booking-preview.js';
 import { fetchAvailability } from './booking-availability.js';
+import { bookingKey, sendBooking } from './booking-submit.js';
 
 export function initBooking(root, locale='ru') {
   if(!root)return;
@@ -30,6 +31,8 @@ export function initBooking(root, locale='ru') {
   const date=get('date'),time=get('time'),guests=get('guests'),form=get('form'),submit=form.querySelector('button[type="submit"]'),result=get('result');
   const zoneButtons=[...root.querySelectorAll('[data-booking-zone]')];
   let zone='left',selected=null,any=false,enlarged=false,availability=new Map(),ready=false,request;
+  let accepting=false,sending=false,uncertain=false,attempt=null;
+  const locked=()=>sending||uncertain;
   const liveDisabled=en?'Online availability is not enabled yet.':'Онлайн-доступность пока не включена.';
   const liveError=en?'Availability is temporarily unavailable.':'Доступность временно недоступна.';
   const tableName=id=>labels.table+' '+id;
@@ -37,11 +40,11 @@ export function initBooking(root, locale='ru') {
   const status=id=>ready?availability.get(id)?.status??'unavailable':'unavailable';
   const count=()=>[...availability.values()].filter(t=>t.status==='available').length;
   function updateSelection(){
-    if(ready&&selected&&status(selected)!=='available')selected=null;
-    if(ready&&any&&!count())any=false;
+    if(!locked()&&ready&&selected&&status(selected)!=='available')selected=null;
+    if(!locked()&&ready&&any&&!count())any=false;
     layer.querySelectorAll('button').forEach(button=>{
       const id=Number(button.dataset.table),active=selected===id,st=status(id),capacity=availability.get(id)?.capacity;
-      button.disabled=st!=='available';
+      button.disabled=locked()||st!=='available';
       button.dataset.availability=st;
       button.setAttribute('aria-pressed',String(active));
       button.setAttribute('aria-label',tableName(id)+', '+(capacity?labels.capacity(capacity)+', ':'')+(active?labels.selected:labels[st]));
@@ -53,20 +56,26 @@ export function initBooking(root, locale='ru') {
       option.disabled=status(id)!=='available';
       option.textContent=tableName(id)+(t?.capacity?' · '+labels.capacity(t.capacity):'')+(status(id)!=='available'?' — '+labels[status(id)]:'');
     });
-    select.disabled=!ready;
+    select.disabled=locked()||!ready;
     select.value=selected&&plans[currentPlan()].tables.some(t=>t.id===selected)?String(selected):'';
-    const anyButton=get('any');anyButton.disabled=!ready||!count();anyButton.setAttribute('aria-pressed',String(any));
+    const anyButton=get('any');anyButton.disabled=locked()||!ready||!count();anyButton.setAttribute('aria-pressed',String(any));
     get('heading').textContent=selected?tableName(selected):any?labels.any:labels.choose;
-    get('description').textContent=selected?labels[zoneFor(selected)]+' · '+labels.capacity(availability.get(selected)?.capacity):any?labels.anyDescription:labels.prompt;
+    get('description').textContent=selected?labels[zoneFor(selected)]+' · '+labels.capacity(availability.get(selected)?.capacity):any?(live?(en?'The host will choose a suitable table when confirming your request.':'Хостес подберёт подходящий столик при подтверждении заявки.'):labels.anyDescription):labels.prompt;
     figure.hidden=!selected||media.matches;
     if(selected&&!media.matches){
       const src=photoFor(selected);if(photo.getAttribute('src')!==src)photo.setAttribute('src',src);
       photo.alt=labels.zonePhoto+': '+labels[zoneFor(selected)];
     }
-    submit.disabled=live||!ready||(!selected&&!any)||!time.value;
+    if(live){
+      for(const field of [date,time,guests])field.disabled=locked()||(field===time&&(!ready||!time.value));
+      for(const name of ['name','phone','consent'])form.elements[name].disabled=locked()||!accepting||!ready;
+      zoneButtons.forEach(b=>b.disabled=locked());
+      submit.textContent=sending?(en?'Sending…':'Отправляем…'):uncertain?(en?'Retry request':'Повторить отправку'):(en?'Send request':'Отправить заявку');
+    }
+    submit.disabled=sending||(!uncertain&&((live&&!accepting)||!ready||(!selected&&!any)||!time.value));
   }
   function choose(id){
-    if((id&&status(id)!=='available'))return;
+    if(locked()||(id&&status(id)!=='available'))return;
     selected=id;any=false;if(id)zone=zoneFor(id);updateSelection();
   }
   function setZoom(value){
@@ -90,11 +99,12 @@ export function initBooking(root, locale='ru') {
     zoom.hidden=!media.matches||key!=='right';setZoom(false);updateSelection();
   }
   async function refresh({reset=false}={}){
-    if(reset){selected=null;any=false;result.textContent='';}
+    if(locked())return;
+    if(reset){selected=null;any=false;result.textContent='';attempt=null;}
     const params={date:date.value,time:time.value,guests:guests.value};
     let data;
     if(live){
-      request?.abort();const current=new AbortController();request=current;ready=false;updateSelection();
+      request?.abort();const current=new AbortController();request=current;ready=false;accepting=false;updateSelection();
       get('status').textContent=en?'Checking availability…':'Проверяем доступность…';
       try{data=await fetchAvailability(params,current.signal);if(current.signal.aborted)return;}
       catch(error){if(current.signal.aborted)return;availability.clear();ready=false;selected=null;any=false;date.disabled=false;guests.disabled=false;time.disabled=true;get('status').textContent=liveError;updateSelection();return;}
@@ -103,35 +113,70 @@ export function initBooking(root, locale='ru') {
     date.min=data.minDate;date.max=data.maxDate;date.value=data.date;
     time.replaceChildren(...data.slots.map(slot=>new Option(slot,slot)));
     time.value=data.time??'';
-    availability=new Map(data.tables.map(t=>[t.id,t]));ready=true;
+    availability=new Map(data.tables.map(t=>[t.id,t]));ready=true;accepting=live&&data.enabled&&data.acceptingBookings;
     date.disabled=false;guests.disabled=false;time.disabled=!data.slots.length;
     if(live&&data.enabled&&data.maxGuests>0){
       const size=Math.max(data.maxGuests,Number(guests.value));
       if(guests.options.length!==size){const value=guests.value;guests.replaceChildren(...Array.from({length:size},(_,i)=>new Option(String(i+1),String(i+1))));guests.value=value;}
     }
     get('status').textContent=live&&!data.enabled?liveDisabled:!data.slots.length?labels.noSlots:count()?labels.count(count()):labels.noTables;
-    if(live&&data.enabled)get('status').textContent+=' '+(en?'Requests are not accepted yet.':'Заявки пока не принимаются.');
+    if(live&&data.enabled&&!accepting)get('status').textContent+=' '+(en?'Requests are not accepted yet.':'Заявки пока не принимаются.');
     updateSelection();
   }
   zoneButtons.forEach(button=>button.addEventListener('click',()=>{
+    if(locked())return;
     const next=button.dataset.bookingZone;if(next===zone)return;zone=next;
     if(selected&&zoneFor(selected)!==zone)selected=null;any=false;renderPlan();
   }));
   select.addEventListener('change',()=>choose(Number(select.value)||null));
-  get('any').addEventListener('click',()=>{selected=null;any=!any;updateSelection();});
+  get('any').addEventListener('click',()=>{if(locked())return;selected=null;any=!any;updateSelection();});
   zoom.addEventListener('click',()=>setZoom(!enlarged));
   for(const field of [date,time,guests])field.addEventListener('change',()=>refresh({reset:true}));
-  form.addEventListener('submit',event=>{
+  form.addEventListener('submit',async event=>{
     event.preventDefault();
-    // Только проверка введённых данных: сеть и хранилища не используются.
-    if(live||!ready||(!selected&&!any)||!form.reportValidity())return;
-    if(!validContact(form.elements.name.value,form.elements.phone.value)){
-      result.textContent=labels.invalid;return;
+    if(sending)return;
+    if(!uncertain){
+      if(!ready||(!selected&&!any)||!form.reportValidity()||(live&&!accepting))return;
+      if(!validContact(form.elements.name.value,form.elements.phone.value)){
+        result.textContent=labels.invalid;return;
+      }
     }
-    result.textContent=labels.sent();
-    form.reset();
+    if(!live){
+      result.textContent=labels.sent();form.reset();return;
+    }
+    if(!attempt){
+      const tableId=any?null:availability.get(selected)?.tableId;
+      if(!any&&!tableId)return;
+      attempt={key:bookingKey(),payload:{date:date.value,time:time.value,guests:Number(guests.value),tableId,
+        name:form.elements.name.value,phone:form.elements.phone.value,consent:form.elements.consent.checked,website:form.elements.website.value}};
+    }
+    sending=true;updateSelection();
+    let refreshAfter=false;
+    try{
+      const data=await sendBooking(attempt.payload,attempt.key);
+      uncertain=false;attempt=null;selected=null;any=false;form.reset();refreshAfter=true;
+      result.textContent=data.status==='CANCELLED'?(en?'This request has expired. Please create a new request.':'Срок заявки истёк. Создайте новую заявку.'):
+        data.status==='CONFIRMED'?(en?'Your reservation is confirmed.':'Бронирование подтверждено.'):
+        (en?'Request received! The host will call you to confirm.':'Заявка принята! Администратор свяжется с вами для подтверждения.');
+    }catch(error){
+      if(error.status===400||error.status===409||error.status===403||error.status===413){
+        uncertain=false;attempt=null;refreshAfter=error.status===409;
+        result.textContent=error.code==='DUPLICATE_BOOKING'?(en?'A matching request already exists.':'Такая заявка уже существует.'):refreshAfter?(en?'The selected time or table is no longer available.':'Выбранное время или столик недоступны. Выберите другой вариант.'):labels.invalid;
+      }else if(error.status===429&&!uncertain){
+        // Сервер отказал до создания заявки; повтор возможен с теми же данными.
+        attempt=null;result.textContent=en?'Too many requests. Try again later.':'Слишком много запросов. Попробуйте позже.';
+      }else{
+        uncertain=true;
+        result.textContent=en?'Could not verify the result. Retry the same request without creating a duplicate.':'Не удалось проверить результат. Повторите отправку той же заявки.';
+      }
+    }finally{
+      sending=false;updateSelection();if(refreshAfter)refresh();
+    }
   });
   for(const name of ['name','phone','consent'])form.elements[name].disabled=live;
+  if(live){
+    form.querySelector('.booking__consent span').textContent=en?'I agree to the use of my name and phone number to contact me about this request.':'Согласен на обработку имени и телефона для связи по заявке.';
+  }
   if(media.addEventListener)media.addEventListener('change',renderPlan);else media.addListener(renderPlan);
   renderPlan();refresh();setInterval(()=>{if(!document.hidden&&(ready||live))refresh();},30000);
 }

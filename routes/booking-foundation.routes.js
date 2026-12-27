@@ -27,12 +27,12 @@ function mountAdminBooking(router,client,authenticate){
   router.get(base+'/availability',requirePermission('halls'),wrap(async(req,res)=>res.json({data:await service.availability(req.query,{staff:true})})));
   for(const path of ['/settings','/halls','/availability'])router.all(base+path,methodNotAllowed);
 }
-function publicBookingRoutes(client){
+function publicBookingRoutes(client,{acceptingBookings=false}={}){
   const router=express.Router({caseSensitive:true,strict:true});
   const route='/api/v1/booking/availability';
   router.get(route,wrap(async(req,res)=>{
     if(!client)throw new BookingConfigError(503,'BOOKING_UNAVAILABLE','Доступность временно недоступна.');
-    res.json({data:await createBookingFoundation(client).availability(req.query)});
+    res.json({data:await createBookingFoundation(client,{acceptingBookings}).availability(req.query)});
   }));
   router.all(route,methodNotAllowed);
   return router;

@@ -22,12 +22,13 @@ function createDatabase(config) {
       try {
         await verify();
         const [row] = await client.$queryRaw`SELECT
-          (SELECT count(*) = 9 FROM unnest(ARRAY['RestaurantSettings','WorkingHours','ScheduleException',
-            'Hall','Table','Booking','TableOccupancy','Publication','PublicationTranslation']) AS names(name)
+          (SELECT count(*) = 10 FROM unnest(ARRAY['RestaurantSettings','WorkingHours','ScheduleException',
+            'Hall','Table','Booking','TableOccupancy','Publication','PublicationTranslation','BookingThrottle']) AS names(name)
             WHERE to_regclass(format('public.%I', name)) IS NOT NULL) AS schema_ready,
           EXISTS (SELECT 1 FROM pg_constraint WHERE conname='table_occupancy_no_overlap'
-            AND conrelid=to_regclass('public."TableOccupancy"') AND contype='x') AS exclusion`;
-        if (!row?.schema_ready || !row.exclusion) return false;
+            AND conrelid=to_regclass('public."TableOccupancy"') AND contype='x') AS exclusion,
+          EXISTS (SELECT 1 FROM pg_indexes WHERE schemaname='public' AND tablename='Booking' AND indexname='Booking_idempotencyKey_key') AS idempotency`;
+        if (!row?.schema_ready || !row.exclusion || !row.idempotency) return false;
         if (config.auth) {
           const [auth] = await client.$queryRaw`SELECT
             to_regclass('public."Employee"') IS NOT NULL AND

@@ -89,6 +89,7 @@ model Table {
 
 model Booking {
   id String @id @default(uuid()) @db.Uuid
+  idempotencyKey String? @unique @db.Uuid
   guestName String
   guestPhone String
   guestCount Int
@@ -223,4 +224,12 @@ model PublicationTranslation {
   slug String? @db.VarChar(120)
   @@unique([publicationId, locale])
   @@unique([type, locale, slug])
+}
+
+// Отдельные счётчики для публичных заявок; исходные IP и телефоны не сохраняются.
+model BookingThrottle {
+  key String @id @db.VarChar(64)
+  count Int
+  expiresAt DateTime @db.Timestamptz(3)
+  @@index([expiresAt])
 }

@@ -3,6 +3,7 @@
 const { readConfig } = require('./config/env');
 const { createDatabase } = require('./config/database');
 const { createApp } = require('./app');
+const { startBookingExpiry } = require('./services/booking-expiry');
 
 function main() {
   // npm run dev:admin явно включает локальный Admin UI; обычные dev и start его не включают.
@@ -19,11 +20,13 @@ function main() {
       else if (config.adminPreview) console.info('Admin UI: http://localhost:' + config.port + '/admin');
     }
   });
+  const expiry = startBookingExpiry(database);
   let stopping = false;
   function shutdown(signal, failed = false) {
     if (stopping) return;
     stopping = true;
     database.stop();
+    const expiryStopped=expiry.stop();
     console.info(JSON.stringify({ event: 'shutdown', signal }));
     const timeout = setTimeout(() => {
       server.closeAllConnections();
@@ -32,7 +35,7 @@ function main() {
     timeout.unref();
     server.close(async err => {
       let code = failed || (err && err.code !== 'ERR_SERVER_NOT_RUNNING') ? 1 : 0;
-      try { await database.close(); } catch { code = 1; }
+      try { await expiryStopped; await database.close(); } catch { code = 1; }
       clearTimeout(timeout);
       process.exitCode = code;
       process.removeListener('SIGINT', onInt);
