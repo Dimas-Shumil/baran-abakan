@@ -1,5 +1,6 @@
 'use strict';
 const express = require('express');
+const { mountAdminBooking } = require('./booking-foundation.routes');
 const { mountAdminPublications } = require('./publications.routes');
 const { adminPages } = require('../services/admin-preview');
 const { createSession } = require('../services/admin-session');
@@ -131,6 +132,8 @@ function adminAuthRoutes(root,config,client) {
     return req.is('application/json')?res.sendStatus(204):res.redirect(303,'/admin/login');
   });
   mountAdminPublications(router,client,authenticate);
+  mountAdminBooking(router,client,authenticate);
+  router.get('/site/scripts/admin/booking-foundation.js',guard,sessions.middleware,authenticate,(req,res)=>res.sendFile('site/scripts/admin/booking-foundation.js',{root,dotfiles:'deny'}));
   router.get('/site/scripts/admin/publications.js',guard,sessions.middleware,authenticate,(req,res)=>res.sendFile('site/scripts/admin/publications.js',{root,dotfiles:'deny'}));
   for(const [url,page] of Object.entries(adminPages)){
     if(page==='login')continue;

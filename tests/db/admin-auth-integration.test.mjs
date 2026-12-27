@@ -45,6 +45,14 @@ test('PostgreSQL employee, session and audit lifecycle through real HTTP authent
   assert.ok(row.expiresAt>new Date());
   assert.equal((await request('/admin/settings',{headers:{Cookie:c}})).status,200);
   assert.equal((await request('/admin/users',{headers:{Cookie:c}})).status,403);
+  const settings=await request('/api/v1/admin/booking/settings',{headers:{Cookie:c}});
+  assert.equal(settings.status,200);
+  assert.equal(JSON.parse(settings.body).data.settings.cleanupDurationMinutes,5);
+  const halls=await request('/api/v1/admin/booking/halls',{headers:{Cookie:c}});
+  assert.equal(halls.status,200);
+  assert.equal(JSON.parse(halls.body).data.halls.flatMap(h=>h.tables).length,27);
+  assert.equal((await request('/api/v1/admin/booking/settings',{method:'PATCH',headers:{Cookie:c,Origin:origin,'Content-Type':'application/json','X-CSRF-Token':'invalid'},body:'{}'})).status,403);
+  assert.equal((await request('/api/v1/admin/booking/settings')).status,401);
   const logout=await request('/api/v1/admin/auth/logout',{method:'POST',headers:{Cookie:c,Origin:origin,'Content-Type':'application/json','X-CSRF-Token':JSON.parse(result.body).csrf},body:'{}'});
   assert.equal(logout.status,204);
   assert.equal(await db.client.adminSession.findUnique({where:{id}}),null);

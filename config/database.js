@@ -36,7 +36,7 @@ function createDatabase(config) {
             to_regclass('public."AdminLoginThrottle"') IS NOT NULL AS ready`;
           if (!auth?.ready) return false;
         }
-        const settings = await client.restaurantSettings.findUnique({ where: { id: 1 }, select: { id: true } });
+        const settings = await client.restaurantSettings.findUnique({ where: { id: 1 }, select: { id: true, bookingSlotMinutes: true, bookingConfigVersion: true } });
         return !closing && !!settings;
       } catch { return false; }
     })().finally(() => { readiness = undefined; });

@@ -14,7 +14,11 @@ test('Migrated schema, seed, UTC and constraints', async () => {
     assert.equal(await db.ready(),true);
     assert.equal((await c.query('SHOW timezone')).rows[0].TimeZone,'UTC');
     const settings=await db.client.restaurantSettings.findUniqueOrThrow({where:{id:1}});
-    assert.deepEqual([settings.visitDurationMinutes,settings.confirmationTimeoutMinutes,settings.cleanupDurationMinutes,settings.bookingHorizonDays,settings.onlineBookingEnabled],[90,15,15,30,false]);
+    assert.deepEqual([settings.visitDurationMinutes,settings.confirmationTimeoutMinutes,settings.cleanupDurationMinutes,settings.bookingHorizonDays,settings.onlineBookingEnabled],[90,15,5,30,false]);
+    assert.equal(settings.bookingSlotMinutes,15);
+    const configuredHalls=await db.client.hall.findMany({where:{planKey:{in:['left','right','fireplace','vip']}},include:{tables:true}});
+    assert.equal(configuredHalls.length,4);
+    assert.equal(configuredHalls.flatMap(h=>h.tables).length,27);
     const hall=await db.client.hall.create({data:{name:'test-'+randomUUID()}});
     try {
       await assert.rejects(db.client.table.create({data:{hallId:hall.id,number:'bad',capacity:0}}));

@@ -2,6 +2,7 @@
 
 const express = require('express');
 const path = require('node:path');
+const {readFile}=require('node:fs/promises');
 const { methodNotAllowed, notFound } = require('../middleware/errors');
 
 const pages = Object.freeze({
@@ -34,8 +35,12 @@ function publicRoutes(root, config) {
   const router = express.Router({ caseSensitive: true, strict: true });
 
   for (const [url, file] of Object.entries(pages)) {
-    router.get(url, (req, res, next) => {
+    router.get(url, async (req, res, next) => {
       res.setHeader('Cache-Control', 'no-store');
+      if(!config.demoEnabled && (url==='/'||url==='/en/')){
+        const html=await readFile(path.join(root,file),'utf8');
+        return res.type('html').send(html.replace('data-booking>', 'data-booking data-booking-mode="live">'));
+      }
       res.sendFile(file, { root, dotfiles: 'deny' }, err => { if (err) next(err); });
     });
     router.all(url, methodNotAllowed);

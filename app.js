@@ -8,6 +8,7 @@ const { readConfig } = require('./config/env');
 const { requestContext } = require('./middleware/request-context');
 const { notFound, methodNotAllowed, errorHandler } = require('./middleware/errors');
 const { publicPublicationRoutes } = require('./routes/publications.routes');
+const { publicBookingRoutes } = require('./routes/booking-foundation.routes');
 const { publicContentRoutes } = require('./routes/public-content.routes');
 const { publicRoutes } = require('./routes/public.routes');
 const { adminRoutes } = require('./routes/admin.routes');
@@ -76,6 +77,7 @@ function createApp({ config = readConfig(), logger = console, database = null } 
     app.use(adminRoutes(__dirname, config));
   }
   app.use(publicPublicationRoutes(database?.client));
+  app.use(publicBookingRoutes(database?.client));
   if (database?.client) app.use(publicContentRoutes(__dirname, database.client));
   app.use(publicRoutes(__dirname, config));
   app.use(notFound);

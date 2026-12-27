@@ -17,7 +17,7 @@ function publicContentRoutes(root,client){
   for(const locale of ['RU','EN']){
     const prefix=locale==='EN'?'/en':'';
     router.get(prefix+'/',async(req,res)=>{
-      const html=await load(locale,'index');
+      const html=(await load(locale,'index')).replace('data-booking>', 'data-booking data-booking-mode="live">');
       try{
         const {data}=await service.publicList(undefined,{locale,limit:'3'});
         return send(res,renderGrid(html,data,locale));

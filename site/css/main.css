@@ -1,3 +1,4 @@
+@charset "UTF-8";
 :root {
   --color-paper: #f3e9da;
   --color-ink: #211710;
@@ -2682,4 +2683,22 @@ html.lenis body {
 
 .events__archive .events__grid .event-card:first-child .event-card__copy {
   gap: 8px;
+}
+
+/* Состояния столиков по данным сервера. */
+.booking__table[data-availability=held] {
+  background: rgba(169, 122, 39, 0.862745098);
+}
+
+.booking__table[data-availability=held] > span {
+  background: #e8c179;
+  color: #38280b;
+}
+
+.booking__table[data-availability=busy] {
+  background: rgba(112, 16, 20, 0.8745098039);
+}
+
+.booking__table[data-availability=blocked] {
+  background: rgba(52, 50, 45, 0.8078431373);
 }
