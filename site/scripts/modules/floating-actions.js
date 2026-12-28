@@ -1,7 +1,8 @@
-// Показываем быстрые действия после Hero, но не поверх бронирования.
+// Показываем быстрые действия от начала прокрутки Hero до появления бронирования.
+const HERO_REVEAL_OFFSET = 16;
 export function shouldShowFloatingActions(hero, booking, viewportHeight, menuOpen) {
-  return !menuOpen && hero.bottom <= 0 &&
-    !(booking.top < viewportHeight && booking.bottom > 0);
+  return !menuOpen && hero.top <= -HERO_REVEAL_OFFSET &&
+    booking.top >= viewportHeight;
 }
 
 export function initFloatingActions(group, hero, booking, header) {
