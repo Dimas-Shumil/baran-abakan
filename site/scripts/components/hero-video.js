@@ -1,12 +1,14 @@
 // Фотография имеет приоритет. Видео — улучшение, а не обязательный ресурс.
 const START_TIMEOUT_MS = 4500;
+// Более высокий запас пропускной способности для качественного WebM.
+const MIN_DOWNLINK_MBPS = 3.5;
 
 export function allowsHeroVideo({ connection, reducedMotion, reducedData, online = true, local = false } = {}) {
   if (!online || reducedMotion || reducedData || connection?.saveData) return false;
   // На loopback скорость внешней сети не влияет на загрузку локального файла.
   if (local) return true;
   if (connection?.effectiveType && connection.effectiveType !== '4g') return false;
-  if (typeof connection?.downlink === 'number' && connection.downlink < 2) return false;
+  if (typeof connection?.downlink === 'number' && connection.downlink < MIN_DOWNLINK_MBPS) return false;
   if (typeof connection?.rtt === 'number' && connection.rtt > 450) return false;
   return true;
 }

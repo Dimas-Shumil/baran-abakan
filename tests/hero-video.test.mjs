@@ -9,10 +9,11 @@ const read = file => readFile(new URL('../' + file, import.meta.url));
 test('Hero video does not load on data saver, reduced motion, offline or slow network', () => {
   assert.equal(allowsHeroVideo(), true); // Safari: bounded best-effort attempt.
   assert.equal(allowsHeroVideo({connection:{effectiveType:'4g',downlink:5,rtt:100}}), true);
+  assert.equal(allowsHeroVideo({connection:{effectiveType:'4g',downlink:3.5}}), true);
   for (const opts of [
     {online:false}, {reducedMotion:true}, {reducedData:true},
     {connection:{saveData:true}}, {connection:{effectiveType:'3g'}},
-    {connection:{effectiveType:'4g',downlink:1.9}}, {connection:{rtt:451}}
+    {connection:{effectiveType:'4g',downlink:1.9}}, {connection:{effectiveType:'4g',downlink:3.4}}, {connection:{rtt:451}}
   ]) assert.equal(allowsHeroVideo(opts), false);
 });
 
@@ -125,7 +126,7 @@ test('Both languages include one priority photograph and deferred, hashed WebM s
       const url=tag.match(new RegExp('data-src-'+variant+'="(/site/video/hero-'+variant+'-([a-f0-9]{12})\\.webm)"'));
       assert.ok(url);
       const bytes=await read(url[1].slice(1));
-      assert.ok(bytes.length<1_500_000);
+      assert.ok(bytes.length<4_000_000);
       assert.equal(bytes.subarray(0,4).toString('hex'),'1a45dfa3');
       assert.equal(createHash('sha256').update(bytes).digest('hex').slice(0,12),url[2]);
     }
