@@ -15,6 +15,9 @@ for (const [file, label] of [['public/index.html','Забронировать с
     assert.ok(nav.includes('class="button button--primary site-header__menu-booking" href="#booking">' + label + '</a>'));
     assert.match(html, /aria-controls="header-navigation"/);
     assert.equal((html.match(/class="button button--primary site-header__booking"/g) || []).length, 1);
+    assert.match(html, /class="button button--primary site-header__booking" href="#booking"/);
+    assert.match(nav, /href="tel:\+73902222555"/);
+    assert.match(nav, /href="tel:\+73902288000"/);
   });
 }
 
@@ -142,4 +145,13 @@ test('Dropdown: повторный клик, Escape, выбор активног
   assert.equal(panel.inert,false);
   assert.equal(panel.attrs['aria-hidden'],undefined);
   assert.equal(trigger.attrs['aria-expanded'],'false');
+});
+
+
+test('Кнопка в основном хедере скрыта только на мобильных экранах', async () => {
+  const css = await read('site/css/main.css');
+  assert.match(css, /\.site-header__booking\.button\s*\{[^}]*min-height:\s*43px/);
+  assert.match(css, /@media \(max-width: 1023px\)\s*\{\s*\.site-header__booking\.button\s*\{\s*display:\s*none;/);
+  assert.match(css, /\.site-header__navigation \.site-header__menu-booking\s*\{\s*display:\s*none;/);
+  assert.match(css, /\.site-header__navigation \.site-header__menu-booking\s*\{\s*display:\s*flex;/);
 });

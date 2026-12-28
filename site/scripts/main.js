@@ -7,6 +7,7 @@ import { initScrollPalette } from './modules/scroll-palette.js';
 import { initAboutDisclosure } from './components/about.js';
 import { initAboutMosaic } from './components/about-mosaic.js';
 import { initSmoothScroll } from './modules/smooth-scroll.js';
+import { initFloatingActions } from './modules/floating-actions.js';
 
 initHeader(document.querySelector('[data-header]'));
 initSmoothScroll();
@@ -23,6 +24,8 @@ initHeroEvent(hero?.querySelector('[data-hero-event]'), {
   locale: document.documentElement.lang === 'en' ? 'en' : 'ru'
 });
 
-initBooking(document.querySelector('[data-booking]'), document.documentElement.lang);
+const booking = document.querySelector('[data-booking]');
+initBooking(booking, document.documentElement.lang);
+initFloatingActions(document.querySelector('[data-floating-actions]'), hero, booking, document.querySelector('[data-header]'));
 
 initSelectFields();

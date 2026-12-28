@@ -54,6 +54,9 @@
 .site-header__navigation .site-header__menu-booking {
   display: none;
 }
+.site-header__menu-phones {
+  display: none;
+}
 .site-header__navigation ul {
   display: flex;
   align-items: center;
@@ -92,9 +95,7 @@
   display: flex;
   align-items: center;
   gap: 5px;
-  padding-left: 15px;
-  border-left: 1px solid rgba(33, 23, 16, 0.2);
-  font: 400 1.1rem/1 var(--font-display);
+  font: 500 1.1rem/1 var(--font-display);
   white-space: nowrap;
 }
 .site-header__language-options {
@@ -133,6 +134,12 @@
 .site-header__languages a:active {
   transform: translateY(1px);
   color: var(--color-wine);
+}
+@media (min-width: 1024px) {
+  .site-header__languages {
+    padding-left: 15px;
+    border-left: 1px solid rgba(33, 23, 16, 0.2);
+  }
 }
 @media (min-width: 1024px) and (max-width: 1590px) {
   .site-header__brand-name {
@@ -195,6 +202,10 @@
 
 // Мобильное меню
 @media (max-width: 1023px) {
+  // Кнопка остаётся в настольном хедере, на мобильном — только внутри меню.
+  .site-header__booking.button {
+    display: none;
+  }
   .site-header {
     top: 16px;
     inset-inline: 16px;
@@ -228,9 +239,6 @@
   .site-header[data-menu-open='true'] .site-header__bar::before {
     opacity: 0;
   }
-  .site-header[data-menu-open='true'] .site-header__booking {
-    display: none;
-  }
   .site-header[data-menu-open='true'] .site-header__logo {
     transform: scale(1.15);
     transform-origin: left center;
@@ -241,7 +249,7 @@
   // При наличии JavaScript показываем только текущий язык. Без него остаются обе ссылки.
   .site-header__languages[data-language-ready] {
     position: relative;
-    font: 500 14px/1 var(--font-display);
+    font: 500 18px/1 var(--font-display);
   }
   .site-header__languages[data-language-ready] .site-header__language-toggle {
     display: inline-flex;
@@ -346,21 +354,22 @@
   }
   .site-header__toggle span {
     display: block;
-    width: 26px;
-    height: 1.5px;
+    width: 24px;
+    height: 2px;
+    border-radius: 1px;
     background: currentColor;
     transition:
       transform var(--transition),
       opacity var(--transition);
   }
   .site-header__toggle[aria-expanded='true'] span:nth-child(1) {
-    transform: translateY(6.5px) rotate(45deg);
+    transform: translateY(7px) rotate(45deg);
   }
   .site-header__toggle[aria-expanded='true'] span:nth-child(2) {
     opacity: 0;
   }
   .site-header__toggle[aria-expanded='true'] span:nth-child(3) {
-    transform: translateY(-6.5px) rotate(-45deg);
+    transform: translateY(-7px) rotate(-45deg);
   }
   .site-header__toggle:hover {
     background-color: rgba(132, 41, 44, 0.08);
@@ -406,12 +415,12 @@
   }
   .site-header__navigation ul {
     display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-columns: minmax(0, 1fr);
     align-items: center;
     justify-content: start;
-    gap: 0 16px;
+    gap: 0;
     width: min(100%, 520px);
-    margin: clamp(18px, 7vh, 62px) auto auto;
+    margin: clamp(8px, 2.5vh, 24px) auto auto;
     padding: 0 clamp(12px, 4vw, 25px);
     flex: 0 0 auto;
   }
@@ -419,24 +428,16 @@
     grid-column: 1 / -1;
     min-width: 0;
   }
-  .site-header__navigation li:nth-child(4),
-  .site-header__navigation li:nth-child(5) {
-    grid-column: auto;
-  }
   .site-header__navigation a {
     display: flex;
     justify-content: flex-start;
-    min-height: 54px;
+    min-height: 48px;
     padding: 5px 0;
     font-weight: 500;
     font-size: 28px;
     line-height: 1.15;
     white-space: normal;
     overflow-wrap: anywhere;
-  }
-  .site-header__navigation li:nth-child(4) a,
-  .site-header__navigation li:nth-child(5) a {
-    font-size: 24px;
   }
   .site-header__navigation .site-header__menu-booking {
     display: flex;
@@ -445,7 +446,7 @@
     flex: 0 0 auto;
     width: min(100%, 520px);
     min-height: 54px;
-    margin: clamp(22px, 4vh, 40px) auto 16px;
+    margin: clamp(16px, 3vh, 28px) auto 12px;
     padding: 10px 18px;
     font-weight: 500;
     font-size: 22px;
@@ -456,6 +457,23 @@
   .site-header__navigation .site-header__menu-booking:hover,
   .site-header__navigation .site-header__menu-booking:active {
     color: var(--color-cream);
+  }
+  .site-header__menu-phones {
+    display: flex;
+    flex: 0 0 auto;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    width: min(100%, 520px);
+    margin: 0 auto 12px;
+  }
+  .site-header__navigation .site-header__menu-phones a {
+    flex: 0 0 auto;
+    min-height: 44px;
+    padding: 0;
+    font: 500 clamp(0.67rem, 3.2vw, 0.92rem)/1.2 var(--font-ui);
+    white-space: nowrap;
+    color: var(--color-wine);
   }
   .site-header__navigation::after {
     content: '';
@@ -486,17 +504,6 @@
   .site-header__controls {
     gap: 6px;
   }
-  .site-header__booking.button {
-    min-height: 38px;
-    padding: 6px 12px 8px;
-    font-size: 1rem;
-  }
-  .site-header__booking-full {
-    display: none;
-  }
-  .site-header__booking-short {
-    display: inline;
-  }
   .site-header__languages {
     padding-inline: 5px;
     gap: 3px;
@@ -512,18 +519,15 @@
     min-height: 44px;
   }
   .site-header__toggle {
-    width: 36px;
-    height: 42px;
-    gap: 4px;
-  }
-  .site-header__toggle span {
-    width: 22px;
+    width: 44px;
+    height: 44px;
+    gap: 5px;
   }
   .site-header__toggle[aria-expanded='true'] span:nth-child(1) {
-    transform: translateY(5.5px) rotate(45deg);
+    transform: translateY(7px) rotate(45deg);
   }
   .site-header__toggle[aria-expanded='true'] span:nth-child(3) {
-    transform: translateY(-5.5px) rotate(-45deg);
+    transform: translateY(-7px) rotate(-45deg);
   }
   .site-header[data-menu-open='true'] .site-header__logo {
     transform: scale(1.3);
@@ -544,9 +548,6 @@
   .site-header__controls {
     gap: 3px;
   }
-  .site-header__booking.button {
-    padding-inline: 8px;
-  }
   .site-header__languages {
     padding-inline: 4px;
   }
@@ -560,10 +561,6 @@
   .site-header__navigation a {
     min-height: 44px;
     font-size: 25px;
-  }
-  .site-header__navigation li:nth-child(4) a,
-  .site-header__navigation li:nth-child(5) a {
-    font-size: 22px;
   }
   .site-header__navigation .site-header__menu-booking {
     margin-top: 16px;
