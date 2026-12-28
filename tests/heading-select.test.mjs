@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 
-const file = path => readFile(new URL('../' + path, import.meta.url));
+const file = (path) => readFile(new URL('../' + path, import.meta.url));
 
 test('локальный шрифт заголовков и прежние шрифты интерфейса', async () => {
   const fonts = await file('site/styles/base/_fonts.scss');
@@ -11,10 +11,23 @@ test('локальный шрифт заголовков и прежние шр�
   const font = await file('site/fonts/oswald-bold.woff2');
   assert.equal(font.subarray(0, 4).toString(), 'wOF2');
   assert.match(fonts.toString(), /font-family: "Oswald"/);
-  assert.match(variables.toString(), /--font-heading: "Oswald"/);
-  assert.match(variables.toString(), /--font-ui: "Manrope"/);
-  for (const selector of ['hero__title','about__title','menu__title','events__title','booking__title','event-card__title','menu__card-title']) {
-    assert.match(styles.toString(), new RegExp('\\.'+selector+'\\s*\\{[^}]*font: 700[^;]*var\\(--font-heading\\)'));
+  assert.match(variables.toString(), /--font-heading: ["']Oswald["']/);
+  assert.match(variables.toString(), /--font-ui: ["']Manrope["']/);
+  for (const selector of [
+    'hero__title',
+    'about__title',
+    'menu__title',
+    'events__title',
+    'booking__title',
+    'event-card__title',
+    'menu__card-title',
+  ]) {
+    assert.match(
+      styles.toString(),
+      new RegExp(
+        '\\.' + selector + '\\s*\\{[^}]*font: 700[^;]*var\\(--font-heading\\)',
+      ),
+    );
   }
 });
 
