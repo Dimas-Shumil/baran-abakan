@@ -14,6 +14,7 @@ export function initHeader(header) {
     toggle.setAttribute('aria-expanded', String(isOpen));
     toggle.setAttribute('aria-label', isOpen ? toggle.dataset.labelClose : toggle.dataset.labelOpen);
     nav.inert = mobile.matches && !isOpen;
+    if (isOpen) nav.scrollTop = 0;
     document.documentElement.classList.toggle('menu-open', isOpen);
     document.body.classList.toggle('menu-open', isOpen);
     content.forEach(block => { block.inert = isOpen; });
@@ -44,7 +45,7 @@ export function initHeader(header) {
       setOpen(false, true);
     }
     if (event.key === 'Tab') {
-      const focusable = [...header.querySelectorAll('a,button')].filter(el => el.getClientRects().length && !el.disabled);
+      const focusable = [...header.querySelectorAll('a,button')].filter(el => el.getClientRects().length && !el.disabled && !el.closest('[inert]') && getComputedStyle(el).visibility !== 'hidden');
       const first = focusable[0], last = focusable[focusable.length - 1];
       if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last.focus(); }
       else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first.focus(); }

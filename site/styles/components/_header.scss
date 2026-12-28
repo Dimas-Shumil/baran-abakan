@@ -41,6 +41,7 @@
 }
 .site-header__brand-name span { display: block; }
 .site-header__navigation { justify-self: center; min-width: 0; }
+.site-header__navigation .site-header__menu-booking { display: none; }
 .site-header__navigation ul { display: flex; align-items: center; justify-content: center; gap: clamp(12px,1.35vw,27px); list-style: none; padding: 0; margin: 0; }
 .site-header__navigation a {
   display: inline-flex;
@@ -90,7 +91,23 @@
 // Мобильное меню
 @media (max-width: 1023px) {
   .site-header { top: 16px; inset-inline: 16px; }
-  .site-header__bar { display: flex; justify-content: space-between; gap: 8px; min-height: 72px; }
+  // Размытие вынесено на декоративный слой: fixed-меню всегда привязано к окну.
+  .site-header__bar {
+    display: flex; justify-content: space-between; gap: 8px; min-height: 72px;
+    background: transparent; border-color: transparent; box-shadow: none;
+    backdrop-filter: none; -webkit-backdrop-filter: none;
+  }
+  .site-header__bar::before {
+    content: ""; position: absolute; z-index: -1; inset: -1px;
+    border: 1px solid rgba(255,255,255,.35); border-radius: inherit;
+    background: rgba(239,225,207,.87); box-shadow: 0 8px 26px rgba(17,13,10,.18);
+    backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
+    pointer-events: none; transition: opacity var(--transition);
+  }
+  .site-header[data-menu-open="true"] .site-header__bar::before { opacity: 0; }
+  .site-header[data-menu-open="true"] .site-header__booking { display: none; }
+  .site-header[data-menu-open="true"] .site-header__logo { transform: scale(1.15); transform-origin: left center; }
+  .site-header[data-menu-open="true"] .site-header__languages { border: 0; }
   .site-header__brand-name { display: none; }
   .site-header__toggle {
     position: relative;
@@ -115,27 +132,58 @@
   .site-header__toggle:active { transform: scale(.95); }
   .site-header__navigation {
     position: fixed;
-    z-index: -1;
+    z-index: -2;
     inset: 0;
-    width: 100%;
+    width: auto;
     height: 100vh;
     height: 100dvh;
-    padding: 112px 24px 30px;
-    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 112px 14px 0;
+    padding-top: max(112px, calc(env(safe-area-inset-top, 0px) + 92px));
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+    overflow: hidden auto;
     overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
     background: var(--color-paper);
     color: var(--color-ink);
+    text-shadow: none;
     visibility: hidden;
     opacity: 0;
     pointer-events: none;
-    transform: translateY(-12px);
-    transition: opacity var(--transition), transform var(--transition), visibility var(--transition);
+    transition: opacity var(--transition), visibility var(--transition);
   }
-  .site-header[data-menu-open="true"] .site-header__bar { backdrop-filter: none; -webkit-backdrop-filter: none; }
-  .site-header[data-menu-open="true"] .site-header__navigation { visibility: visible; opacity: 1; pointer-events: auto; transform: none; }
-  .site-header__navigation ul { flex-direction: column; align-items: stretch; gap: 0; width: min(100%,520px); margin: 0 auto; min-height: 100%; justify-content: center; }
-  .site-header__navigation li + li { border-top: 1px solid rgba(33,23,16,.12); }
-  .site-header__navigation a { display: flex; justify-content: center; min-height: 56px; padding: 9px 0; font-size: clamp(1.65rem,5.5vw,2.4rem); white-space: normal; }
+  .site-header[data-menu-open="true"] .site-header__navigation { visibility: visible; opacity: 1; pointer-events: auto; }
+  .site-header__navigation ul {
+    display: grid; grid-template-columns: repeat(2, minmax(0,1fr));
+    align-items: center; justify-content: start; gap: 0 16px;
+    width: min(100%,520px); margin: clamp(18px,7vh,62px) auto auto;
+    padding: 0 clamp(12px,4vw,25px); flex: 0 0 auto;
+  }
+  .site-header__navigation li { grid-column: 1 / -1; min-width: 0; }
+  .site-header__navigation li:nth-child(4), .site-header__navigation li:nth-child(5) { grid-column: auto; }
+  .site-header__navigation a {
+    display: flex; justify-content: flex-start; min-height: 54px;
+    padding: 5px 0; font-size: clamp(1.55rem,7.2vw,2rem); line-height: 1.15;
+    white-space: normal; overflow-wrap: anywhere;
+  }
+  .site-header__navigation .site-header__menu-booking {
+    display: flex; justify-content: center; align-items: center; flex: 0 0 auto;
+    width: min(100%,520px); min-height: 54px; margin: clamp(22px,4vh,40px) auto 16px;
+    padding: 10px 18px; font-size: clamp(1.25rem,5.4vw,1.7rem);
+    text-align: center; color: var(--color-cream); border-radius: var(--radius-pill);
+  }
+  .site-header__navigation .site-header__menu-booking:hover,
+  .site-header__navigation .site-header__menu-booking:active { color: var(--color-cream); }
+  .site-header__navigation::after {
+    content: ""; display: block; flex: 0 0 auto; width: calc(100% + 28px);
+    height: clamp(25px,5vh,44px);
+    background: url('/site/img/mobile-menu-ornament.webp') center bottom / auto 100% repeat-x;
+    opacity: .88; pointer-events: none;
+    -webkit-mask-image: linear-gradient(to bottom, transparent, #000 25%);
+    mask-image: linear-gradient(to bottom, transparent, #000 25%);
+  }
 }
 @media (max-width: 600px) {
   .site-header { inset-inline: 10px; }
@@ -151,7 +199,8 @@
   .site-header__toggle span { width: 22px; }
   .site-header__toggle[aria-expanded="true"] span:nth-child(1) { transform: translateY(5.5px) rotate(45deg); }
   .site-header__toggle[aria-expanded="true"] span:nth-child(3) { transform: translateY(-5.5px) rotate(-45deg); }
-  .site-header__navigation { padding-top: 98px; }
+  .site-header[data-menu-open="true"] .site-header__logo { transform: scale(1.3); }
+  .site-header__navigation { padding-top: 98px; padding-top: max(98px, calc(env(safe-area-inset-top, 0px) + 78px)); }
 }
 @media (max-width: 350px) {
   .site-header { inset-inline: 8px; }
@@ -159,4 +208,11 @@
   .site-header__controls { gap: 3px; }
   .site-header__booking.button { padding-inline: 8px; }
   .site-header__languages { padding-inline: 4px; }
+}
+
+// На низких экранах меню прокручивается, а кнопка не перекрывает ссылки.
+@media (max-width: 1023px) and (max-height: 620px) {
+  .site-header__navigation ul { margin-top: 8px; }
+  .site-header__navigation a { min-height: 44px; font-size: clamp(1.4rem,6vw,1.8rem); }
+  .site-header__navigation .site-header__menu-booking { margin-top: 16px; }
 }

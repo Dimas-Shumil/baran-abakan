@@ -60,7 +60,7 @@ select:not([multiple])[size="1"] {
   }
 }
 
-@media (max-width: 1023px) { html { scroll-padding-top: 120px; } }
+@media (max-width: 1023px) { html { scroll-padding-top: 120px; scrollbar-gutter: stable; } }
 
 @media (max-width: 600px) { html { scroll-padding-top: 94px; } }
 
