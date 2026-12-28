@@ -2,8 +2,8 @@
 const { randomBytes, timingSafeEqual } = require('node:crypto');
 const { ABSOLUTE } = require('../services/admin-session');
 const roles = Object.freeze({
-  OWNER: Object.freeze(['dashboard','bookings','halls','calendar','events','promotions','news','media','users','settings','audit']),
-  MANAGER: Object.freeze(['dashboard','bookings','halls','calendar','events','promotions','news','media','settings','audit']),
+  OWNER: Object.freeze(['dashboard','analytics','bookings','bookingArchive','halls','calendar','events','promotions','news','media','users','settings','audit']),
+  MANAGER: Object.freeze(['dashboard','analytics','bookings','bookingArchive','halls','calendar','events','promotions','news','media','settings','audit']),
   ADMIN: Object.freeze(['dashboard','bookings','halls','calendar'])
 });
 const canAccess = (role, page) => Object.hasOwn(roles, role) && roles[role].includes(page);

@@ -967,6 +967,9 @@
 .booking__filters select { padding-right: 36px; }
 .booking__filters input[type='date'] { -webkit-appearance: none; }
 .booking__status, .booking__result { font-size: .84rem; margin-bottom: 14px; color: var(--booking-wine); }
+.booking__receipt { border-radius: 8px; padding: 12px 14px; border: 1px solid #d6c6a9; background: #f7f0e2; color: #62441a; line-height: 1.5; font-weight: 600; }
+.booking__receipt[data-state="CONFIRMED"] { background: #e5efe5; border-color: #b9d1bd; color: #254c31; }
+.booking__receipt[data-state="CANCELLED"], .booking__receipt[data-state="UNAVAILABLE"] { background: #fae7e5; border-color: #e4bfb9; color: #7d332c; }
 .booking__dot--unavailable { background: #d3c9b9; border-color: #a99a88; }
 .booking__table[data-availability='unavailable'] { background: #857c6b8c; }
 .booking__table[data-availability='unavailable'] > span { background: #d3c9b9; color: #4a4136; }

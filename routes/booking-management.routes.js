@@ -1,6 +1,6 @@
 'use strict';
 const express=require('express');
-const {requirePermission,csrf}=require('../middleware/admin-auth');
+const {requirePermission,canAccess,csrf}=require('../middleware/admin-auth');
 const {BookingError}=require('../services/bookings');
 const {BookingConfigError}=require('../services/booking-foundation');
 const {createBookingManagement}=require('../services/booking-management');
@@ -19,13 +19,15 @@ function mountBookingManagement(router,client,authenticate){
   };
   const get=(path,fn)=>router.get(base+path,...permission,handle(fn));
   const post=(path,fn,status)=>router.post(base+path,...permission,csrf,body,express.json({limit:'4kb',strict:true}),handle(fn,status));
-  get('/bookings',r=>service.list(r.query));
-  get('/bookings/:id',r=>service.detail(r.params.id));
+  get('/bookings',r=>service.list(r.query,canAccess(r.employee.role,'bookingArchive')));
+  get('/bookings/:id',r=>service.detail(r.params.id,canAccess(r.employee.role,'bookingArchive')));
   get('/bookings/:id/available-tables',r=>service.available(r.params.id,r.query));
   get('/booking/available-tables',r=>service.available(null,r.query));
   post('/bookings',r=>service.create(r.body,r.employee.id),201);
+  router.post(base+'/bookings/:id/archive',...permission,requirePermission('bookingArchive'),csrf,body,express.json({limit:'4kb',strict:true}),handle(r=>service.archive(r.params.id,r.body,r.employee.id)));
   post('/bookings/:id/confirm',r=>service.confirm(r.params.id,r.body,r.employee.id));
   post('/bookings/:id/cancel',r=>service.cancel(r.params.id,r.body,r.employee.id));
+  post('/bookings/:id/arrival',r=>service.arrival(r.params.id,r.body,r.employee.id));
   post('/bookings/:id/release',r=>service.release(r.params.id,r.body,r.employee.id,true));
   get('/booking/occupancies',r=>service.occupancies(r.query));
   post('/booking/occupancies',r=>service.occupy(r.body,r.employee.id),201);

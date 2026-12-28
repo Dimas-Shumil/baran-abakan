@@ -104,9 +104,12 @@ model Booking {
   expiresAt DateTime? @db.Timestamptz(3)
   confirmedAt DateTime? @db.Timestamptz(3)
   cancelledAt DateTime? @db.Timestamptz(3)
+  archivedAt DateTime? @db.Timestamptz(3)
   createdAt DateTime @default(now()) @db.Timestamptz(3)
   updatedAt DateTime @updatedAt @db.Timestamptz(3)
   occupancies TableOccupancy[]
+  @@index([createdAt])
+  @@index([archivedAt, createdAt])
   @@index([status, startsAt])
   @@index([status, expiresAt])
   @@index([requestedTableId])
@@ -123,10 +126,13 @@ model TableOccupancy {
   startsAt DateTime @db.Timestamptz(3)
   endsAt DateTime @db.Timestamptz(3)
   blockedUntil DateTime @db.Timestamptz(3)
+  arrivedAt DateTime? @db.Timestamptz(3)
+  actualGuestCount Int?
   releasedAt DateTime? @db.Timestamptz(3)
   cancelledAt DateTime? @db.Timestamptz(3)
   createdAt DateTime @default(now()) @db.Timestamptz(3)
   updatedAt DateTime @updatedAt @db.Timestamptz(3)
+  @@index([arrivedAt])
   @@index([bookingId])
   @@index([tableId, startsAt])
 }

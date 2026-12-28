@@ -1,6 +1,6 @@
 'use strict';
 
-const {createHmac}=require('node:crypto');
+const {createHmac,timingSafeEqual}=require('node:crypto');
 const {BookingConfigError,config,knownPlans,parseQuery,slotsForDate}=require('./booking-foundation');
 const MIN=60000, WINDOW=15*MIN;
 const UUID=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -76,7 +76,22 @@ function createBookingService(client,secret) {
       return result;
     },transactionOptions);
   }
+  const statusToken=id=>createHmac('sha256',secret).update('booking-status:v1:'+id).digest('hex');
   const receipt=b=>({id:b.id,status:b.status,startsAt:b.startsAt,endsAt:b.endsAt,expiresAt:b.expiresAt});
+  const issuedReceipt=b=>({...receipt(b),statusToken:statusToken(b.id)});
+  async function status(id,token){
+    // Идентификатора заявки недостаточно. Проверка токена до обращения к БД.
+    const notFound=()=>new BookingError(404,'BOOKING_NOT_FOUND','Заявка недоступна.');
+    if(typeof id!=='string'||!UUID.test(id)||typeof token!=='string'||!/^[a-f0-9]{64}$/.test(token))throw notFound();
+    id=id.toLowerCase();
+    if(!timingSafeEqual(Buffer.from(token,'hex'),Buffer.from(statusToken(id),'hex')))throw notFound();
+    const b=await client.booking.findUnique({where:{id},select:{id:true,source:true,status:true,startsAt:true,endsAt:true,expiresAt:true}});
+    if(!b||b.source!=='ONLINE')throw notFound();
+    // Истечение удержания видно сразу; фоновый процесс сохраняет отмену.
+    const value=receipt(b);
+    if(value.status==='NEW'&&value.expiresAt&&value.expiresAt<=new Date())value.status='CANCELLED';
+    return value;
+  }
   async function create(input) {
     try {
       return await client.$transaction(async tx=>{
@@ -87,7 +102,7 @@ function createBookingService(client,secret) {
           if(previous.guestName!==input.name||previous.guestPhone!==input.phone||previous.guestCount!==input.guests||
             previous.startsAt.getTime()!==input.startsAt.getTime()||previous.requestedTableId!==input.tableId)
             throw new BookingError(409,'IDEMPOTENCY_CONFLICT','Ключ уже использован для другой заявки.');
-          return {replayed:true,data:receipt(previous)};
+          return {replayed:true,data:issuedReceipt(previous)};
         }
         const {settings,workingHours,exceptions}=await config(tx);
         if(!settings.onlineBookingEnabled)throw disabled();
@@ -117,14 +132,14 @@ function createBookingService(client,secret) {
         if(input.tableId)await tx.tableOccupancy.create({data:{
           tableId:table.id,bookingId:booking.id,type:'HOLD',startsAt:input.startsAt,endsAt,blockedUntil
         }});
-        return {replayed:false,data:receipt(booking)};
+        return {replayed:false,data:issuedReceipt(booking)};
       },transactionOptions);
     }catch(error){
       if(isOverlap(error)||error?.code==='P2034')throw unavailable();
       throw error;
     }
   }
-  return {create,takeIp,expire};
+  return {create,takeIp,expire,status};
 }
 function isOverlap(e) {
   return e?.code==='23P01'||e?.meta?.code==='23P01'||e?.meta?.driverAdapterError?.cause?.originalCode==='23P01'||

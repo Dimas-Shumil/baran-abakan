@@ -1,5 +1,6 @@
 'use strict';
 const express = require('express');
+const { mountAnalytics } = require('./analytics.routes');
 const { mountBookingManagement } = require('./booking-management.routes');
 const { mountAdminBooking } = require('./booking-foundation.routes');
 const { mountAdminPublications } = require('./publications.routes');
@@ -134,6 +135,8 @@ function adminAuthRoutes(root,config,client) {
   });
   mountAdminPublications(router,client,authenticate);
   mountBookingManagement(router,client,authenticate);
+  mountAnalytics(router,client,authenticate);
+  router.get('/site/scripts/admin/analytics.js',guard,sessions.middleware,authenticate,(req,res)=>res.sendFile('site/scripts/admin/analytics.js',{root,dotfiles:'deny'}));
   mountAdminBooking(router,client,authenticate);
   router.get('/site/scripts/admin/booking-management.js',guard,sessions.middleware,authenticate,(req,res)=>res.sendFile('site/scripts/admin/booking-management.js',{root,dotfiles:'deny'}));
   router.get('/site/scripts/admin/booking-foundation.js',guard,sessions.middleware,authenticate,(req,res)=>res.sendFile('site/scripts/admin/booking-foundation.js',{root,dotfiles:'deny'}));

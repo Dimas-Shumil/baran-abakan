@@ -1,7 +1,7 @@
 import {makeDemo,today,tables,zoneNames,statuses,publicationStatuses,occupancyNames,available,confirmBooking,cancelBooking,releaseTable,intervals,overlap,minute,time} from './modules/model.js';
 import * as v from './modules/views.js';
 
-const pageInfo={dashboard:['Главная','Сводка работы ресторана'],bookings:['Бронирования','Заявки и ручное резервирование'],halls:['Карта залов','Доступность столиков на выбранный интервал'],calendar:['Календарь','Интервалы занятости по столикам'],events:['Афиша','Управление мероприятиями'],promotions:['Акции','Управление акциями'],news:['Новости','Управление новостями'],media:['Медиатека','Материалы публикаций'],users:['Сотрудники','Учётные записи ресторана'],settings:['Настройки','Параметры работы ресторана'],audit:['Журнал действий','История административных действий']};
+const pageInfo={dashboard:['Главная','Сводка работы ресторана'],analytics:['Аналитика','Статистика бронирований и посещений'],bookings:['Бронирования','Заявки и ручное резервирование'],halls:['Карта залов','Доступность столиков на выбранный интервал'],calendar:['Календарь','Интервалы занятости по столикам'],events:['Афиша','Управление мероприятиями'],promotions:['Акции','Управление акциями'],news:['Новости','Управление новостями'],media:['Медиатека','Материалы публикаций'],users:['Сотрудники','Учётные записи ресторана'],settings:['Настройки','Параметры работы ресторана'],audit:['Журнал действий','История административных действий']};
 const state=makeDemo();
 const filter={date:today(),status:'ALL',search:'',zone:'all',time:'18:00'};
 const pageRoot=document.querySelector('[data-page]');
@@ -25,7 +25,7 @@ function render(){
  document.querySelector('.page-heading p').textContent=pageInfo[page][1];
  document.querySelectorAll('[data-nav]').forEach(a=>{if(a.dataset.nav===page)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');});
  actions.innerHTML=['dashboard','bookings'].includes(page)?v.button('Новая бронь','new-booking','',true):publicationPages.includes(page)?v.button('Создать публикацию','new-publication','',true):'';
- content.innerHTML=publicationPages.includes(page)?v.publications(state,page):page==='dashboard'?v.dashboard(state,today()):page==='bookings'?v.bookings(state,filter):['halls','calendar'].includes(page)?v[page](state,filter):v[page](state);
+ content.innerHTML=page==='analytics'?'<section class="panel"><p>Для аналитики войдите в защищённую панель с подключённой базой данных.</p></section>':publicationPages.includes(page)?v.publications(state,page):page==='dashboard'?v.dashboard(state,today()):page==='bookings'?v.bookings(state,filter):['halls','calendar'].includes(page)?v[page](state,filter):v[page](state);
  updateCount();
 }
 function navigate(next,push=true){if(!Object.hasOwn(pageInfo,next))return;page=next;if(['halls','calendar'].includes(page)&&!filter.date)filter.date=today();if(push)history.pushState({page},'',route(page));closeMenu();render();document.querySelector('#main').focus();window.scrollTo(0,0);}

@@ -2,7 +2,7 @@
 const fs = require('node:fs/promises');
 const path = require('node:path');
 
-const titles = Object.freeze({dashboard:'Главная',login:'Вход',bookings:'Бронирования',halls:'Карта залов',calendar:'Календарь',events:'Афиша',promotions:'Акции',news:'Новости',media:'Медиатека',users:'Сотрудники',settings:'Настройки',audit:'Журнал действий'});
+const titles = Object.freeze({dashboard:'Главная',analytics:'Аналитика',login:'Вход',bookings:'Бронирования',halls:'Карта залов',calendar:'Календарь',events:'Афиша',promotions:'Акции',news:'Новости',media:'Медиатека',users:'Сотрудники',settings:'Настройки',audit:'Журнал действий'});
 const adminPages = Object.freeze(Object.fromEntries(Object.keys(titles).map(page => [page === 'dashboard' ? '/admin' : '/admin/'+page,page])));
 
 function canPreview(config, req) {

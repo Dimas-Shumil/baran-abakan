@@ -19,3 +19,26 @@ export async function sendBooking(payload,key,fetcher=fetch){
   return result.data;
   } finally {clearTimeout(timer);}
 }
+export const validReceipt=value=>!!value&&typeof value.id==='string'&&/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i.test(value.id)&&typeof value.statusToken==='string'&&/^[a-f0-9]{64}$/.test(value.statusToken);
+const receiptKey='baran.booking.receipt.v1';
+// Только обезличенный идентификатор и токен последней заявки в рамках вкладки.
+export function saveReceipt(value,storage){
+  if(!validReceipt(value))return false;
+  try{(storage??globalThis.sessionStorage).setItem(receiptKey,JSON.stringify({id:value.id,statusToken:value.statusToken}));return true;}catch{return false;}
+}
+export function loadReceipt(storage){
+  try{const value=JSON.parse((storage??globalThis.sessionStorage).getItem(receiptKey)||'null');return validReceipt(value)?{id:value.id,statusToken:value.statusToken}:null;}catch{return null;}
+}
+export function clearReceipt(storage){
+  try{(storage??globalThis.sessionStorage).removeItem(receiptKey);}catch{}
+}
+export async function fetchBookingStatus(receipt,signal,fetcher=fetch){
+  if(!validReceipt(receipt))throw new Error('Invalid receipt');
+  const response=await fetcher('/api/v1/bookings/'+encodeURIComponent(receipt.id)+'/status',{
+    headers:{Authorization:'Bearer '+receipt.statusToken},cache:'no-store',signal
+  });
+  const result=await response.json();
+  if(!response.ok)throw Object.assign(new Error('Booking status unavailable'),{status:response.status});
+  if(result?.data?.id!==receipt.id||!['NEW','CONFIRMED','CANCELLED'].includes(result.data.status))throw new Error('Invalid booking status');
+  return result.data;
+}

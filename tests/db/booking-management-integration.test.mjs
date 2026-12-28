@@ -37,10 +37,10 @@ test('PostgreSQL: booking management HTTP authorization, lifecycle, overlap and 
     server=createApp({config:{...cfg,auth:{origin,secret,secure:false},booking:{enabled:true,secret}},database:db,logger:{info(){},error(){}}}).listen(0,'127.0.0.1');
     await once(server,'listening');
     const base='http://127.0.0.1:'+server.address().port,host=new URL(origin).host;
-    async function request(url,{method='GET',auth,body,csrf=true,originValue=origin}={}){
+    async function request(url,{method='GET',auth,body,csrf=true,originValue=origin,receipt}={}){
       const payload=body===undefined?undefined:JSON.stringify(body);
       return new Promise((resolve,reject)=>{
-        const headers={Host:host,...(auth?{Cookie:auth.cookie}:{})};
+        const headers={Host:host,...(auth?{Cookie:auth.cookie}:{}),...(receipt?{Authorization:'Bearer '+receipt}:{})};
         if(payload!==undefined)Object.assign(headers,{'Content-Type':'application/json','Content-Length':Buffer.byteLength(payload),Origin:originValue,...(csrf&&auth?{'X-CSRF-Token':auth.csrf}:{})});
         const req=http.request(base+url,{method,headers},res=>{const chunks=[];res.on('data',x=>chunks.push(x));res.on('end',()=>{const raw=Buffer.concat(chunks).toString();let json;try{json=JSON.parse(raw);}catch{}resolve({status:res.statusCode,headers:res.headers,json,raw});});});req.on('error',reject);req.end(payload);
       });
@@ -53,6 +53,14 @@ test('PostgreSQL: booking management HTTP authorization, lifecycle, overlap and 
     const online=createBookingService(client,secret);
     const pub=(tableId,time='18:00')=>online.create(parseBooking({date:day,time,guests:2,tableId,name:mark,phone:phone(),consent:true,website:''},randomUUID()));
     const manual=(tableId,start='18:00',end='19:30')=>({tableId,startsAt:day+'T'+start,endsAt:day+'T'+end,guests:2,name:mark,phone:phone(),key:randomUUID()});
+    const analytics='/api/v1/admin/analytics?days=7';
+    assert.equal((await request(analytics)).status,401);
+    assert.equal((await request(analytics,{auth:admin})).status,403);
+    assert.equal((await request(analytics,{auth:manager})).status,200);
+    assert.equal((await request('/api/v1/admin/analytics?days=999',{auth:owner})).status,400);
+    assert.match((await request('/admin/analytics',{auth:owner})).raw,/data-analytics/);
+    assert.equal((await request('/admin/analytics',{auth:admin})).status,403);
+    assert.equal((await request('/site/scripts/admin/analytics.js')).status,401);
     assert.equal((await request(path)).status,401);
     assert.equal((await request(path,{auth:admin})).status,200);
     assert.equal((await request(path,{auth:owner})).status,200);
@@ -61,6 +69,15 @@ test('PostgreSQL: booking management HTTP authorization, lifecycle, overlap and 
     assert.equal((await request(path,{method:'POST',auth:admin,body:manual(a),csrf:false})).status,403);
     assert.equal((await request(path,{method:'POST',auth:admin,body:manual(a),originValue:'https://evil.example'})).status,403);
     const held=(await pub(a)).data;
+    const statusUrl='/api/v1/bookings/'+held.id+'/status';
+    assert.equal((await request(statusUrl)).status,404);
+    assert.equal((await request(statusUrl,{receipt:'0'.repeat(64)})).status,404);
+    const initial=await request(statusUrl,{receipt:held.statusToken});
+    assert.equal(initial.status,200,initial.raw);assert.equal(initial.json.data.status,'NEW');
+    assert.equal(initial.headers['cache-control'],'no-store');assert.ok(!initial.raw.includes(mark));
+    const archiveUrl=path+'/'+held.id+'/archive';
+    assert.equal((await post(archiveUrl,{},admin)).status,403);
+    assert.equal((await post(archiveUrl,{},manager)).status,409);
     const listed=await request(path+'?status=NEW&search='+encodeURIComponent(mark),{auth:admin});
     assert.equal(listed.status,200,listed.raw);assert.equal(listed.json.data.items[0].id,held.id);assert.equal(listed.headers['cache-control'],'no-store');
     assert.equal((await post(path,manual(a))).status,409);
@@ -69,10 +86,25 @@ test('PostgreSQL: booking management HTTP authorization, lifecycle, overlap and 
     assert.deepEqual(races.map(r=>r.status).sort(),[200,409],JSON.stringify(races));
     const saved=await client.booking.findUnique({where:{id:held.id},include:{occupancies:true}});
     assert.equal(saved.status,'CONFIRMED');assert.equal(saved.occupancies.length,1);assert.equal(saved.occupancies[0].type,'RESERVATION');
+    assert.equal((await request(statusUrl,{receipt:held.statusToken})).json.data.status,'CONFIRMED');
+    assert.equal((await post(archiveUrl,{},owner)).status,409);
     assert.equal((await post(path,manual(a,'19:30','20:30'))).status,409);
     const m=manual(a,'19:45','20:30'),created=await post(path,m);assert.equal(created.status,201,created.raw);
     assert.equal((await post(path,m)).json.data.id,created.json.data.id);
     assert.equal((await post(path+'/'+held.id+'/cancel',{})).status,200);
+    assert.equal((await request(statusUrl,{receipt:held.statusToken})).json.data.status,'CANCELLED');
+    const beforeArchive=(await request(analytics,{auth:owner})).json.data.totals;
+    assert.equal((await post(archiveUrl,{},admin)).status,403);
+    assert.equal((await request(archiveUrl,{method:'POST',auth:manager,body:{},csrf:false})).status,403);
+    assert.equal((await post(archiveUrl,{},manager)).status,200);
+    assert.equal((await post(archiveUrl,{},owner)).status,200);
+    assert.ok((await client.booking.findUnique({where:{id:held.id}})).archivedAt);
+    assert.equal((await request(path+'?scope=archive',{auth:admin})).status,403);
+    assert.equal((await request(path+'/'+held.id,{auth:admin})).status,404);
+    assert.equal((await request(path+'?scope=archive&search='+encodeURIComponent(mark),{auth:owner})).json.data.items[0].id,held.id);
+    assert.ok(!(await request(path+'?search='+encodeURIComponent(mark),{auth:manager})).json.data.items.some(x=>x.id===held.id));
+    assert.deepEqual((await request(analytics,{auth:owner})).json.data.totals,beforeArchive);
+    assert.equal((await request(statusUrl,{receipt:held.statusToken})).json.data.status,'CANCELLED');
     assert.equal((await pub(a)).data.status,'NEW');
     const any=(await pub(null,'21:00')).data;
     assert.equal(await client.tableOccupancy.count({where:{bookingId:any.id}}),0);
@@ -90,19 +122,37 @@ test('PostgreSQL: booking management HTTP authorization, lifecycle, overlap and 
     const now=new Date(),start=new Date(now-10*60000),end=new Date(now.getTime()+40*60000),blockedUntil=new Date(end.getTime()+5*60000);
     const live=await client.booking.create({data:{guestName:mark,guestPhone:phone(),guestCount:2,startsAt:start,endsAt:end,assignedTableId:c,source:'MANUAL',status:'CONFIRMED',confirmedAt:start}});
     await client.tableOccupancy.create({data:{bookingId:live.id,tableId:c,type:'RESERVATION',startsAt:start,endsAt:end,blockedUntil}});
+    const before=(await request(analytics,{auth:owner})).json.data.totals;
+    const arrival=path+'/'+live.id+'/arrival';
+    assert.equal((await request(arrival,{method:'POST',auth:admin,body:{guests:2},csrf:false})).status,403);
+    assert.equal((await post(arrival,{guests:99})).status,409);
+    const arrived=await post(arrival,{guests:3});
+    assert.equal(arrived.status,200,arrived.raw);
+    assert.equal(arrived.json.data.occupancies[0].actualGuestCount,3);
+    assert.equal((await post(arrival,{guests:3})).status,200);
+    assert.equal((await post(arrival,{guests:2})).status,409);
     const released=await post(path+'/'+live.id+'/release',{});assert.equal(released.status,200,released.raw);
     assert.equal(new Date(released.json.data.blockedUntil)-new Date(released.json.data.endsAt),300000);
     assert.equal((await client.booking.findUnique({where:{id:live.id}})).status,'CONFIRMED');
     assert.equal((await client.booking.findUnique({where:{id:live.id}})).endsAt.getTime(),end.getTime());
     // Посетитель без брони: контактные данные не нужны, уборка сохраняется.
+    assert.equal((await post(path+'/'+live.id+'/archive',{},owner)).status,200);
     const occupied=await post(occ,{type:'OCCUPIED',tableId:a,endsAt:local(new Date(Date.now()+20*60000)),guests:2});
     assert.equal(occupied.status,201,occupied.raw);
     assert.equal(occupied.json.data.bookingId,null);
+    assert.equal(occupied.json.data.actualGuestCount,2);
+    const reported=await request(analytics,{auth:manager});
+    assert.equal(reported.status,200,reported.raw);
+    assert.equal(reported.json.data.totals.arrivedGuests,before.arrivedGuests+3);
+    assert.equal(reported.json.data.totals.walkInGuests,before.walkInGuests+2);
+    assert.equal(reported.json.data.totals.visits,before.visits+2);
+    assert.ok(!reported.raw.includes(mark));
+    assert.equal(reported.headers['cache-control'],'no-store');
     const occupiedRelease=await post(occ+'/'+occupied.json.data.id+'/release',{});
     assert.equal(occupiedRelease.status,200,occupiedRelease.raw);
     assert.equal(new Date(occupiedRelease.json.data.blockedUntil)-new Date(occupiedRelease.json.data.endsAt),300000);
     const audit=await client.adminAuditEvent.findMany({where:{employeeId:{in:employees.map(e=>e.id)}}});
-    assert.equal(audit.filter(x=>x.action==='BOOKING_CONFIRMED'&&x.objectId===held.id).length,1);assert.ok(audit.some(x=>x.action==='TABLE_RELEASED'));assert.ok(!JSON.stringify(audit).includes(mark));
+    assert.equal(audit.filter(x=>x.action==='BOOKING_CONFIRMED'&&x.objectId===held.id).length,1);assert.equal(audit.filter(x=>x.action==='BOOKING_ARCHIVED'&&x.objectId===held.id).length,1);assert.equal(audit.filter(x=>x.action==='BOOKING_ARRIVAL'&&x.objectId===live.id).length,1);assert.ok(audit.some(x=>x.action==='TABLE_RELEASED'));assert.ok(!JSON.stringify(audit).includes(mark));
     await client.employee.update({where:{id:employees[2].id},data:{active:false}});
     assert.equal((await request(path,{auth:admin})).status,401);
   }finally{

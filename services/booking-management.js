@@ -44,8 +44,8 @@ function interval(input,cfg,now,{immediate=false,block=false}={}){
   return {startsAt,endsAt,blockedUntil:plus(endsAt,block?0:settings.cleanupDurationMinutes)};
 }
 function bookingDto(b){
-  const {id,status,source,guestName,guestPhone,guestCount,startsAt,endsAt,expiresAt,requestedTable,assignedTable,confirmedAt,cancelledAt,createdAt,occupancies}=b;
-  return {id,status,source,guestName,guestPhone,guestCount,startsAt,endsAt,expiresAt,requestedTable,assignedTable,confirmedAt,cancelledAt,createdAt,occupancies};
+  const {id,status,source,guestName,guestPhone,guestCount,startsAt,endsAt,expiresAt,requestedTable,assignedTable,confirmedAt,cancelledAt,archivedAt,createdAt,occupancies}=b;
+  return {id,status,source,guestName,guestPhone,guestCount,startsAt,endsAt,expiresAt,requestedTable,assignedTable,confirmedAt,cancelledAt,archivedAt,createdAt,occupancies};
 }
 function createBookingManagement(client){
   async function run(fn){
@@ -60,7 +60,7 @@ function createBookingManagement(client){
     }catch(e){if(isOverlap(e)||e?.code==='P2034')throw conflict();throw e;}
   }
   async function audit(tx,employeeId,action,objectType,objectId){await tx.adminAuditEvent.create({data:{employeeId,action,objectType,objectId}});}
-  async function booking(tx,value){const b=await tx.booking.findUnique({where:{id:id(value)},include});if(!b)throw missing();return b;}
+  async function booking(tx,value,{includeArchived=false}={}){const b=await tx.booking.findUnique({where:{id:id(value)},include});if(!b||b.archivedAt&&!includeArchived)throw missing();return b;}
   async function candidates(tx,range,guests,exclude,tableId){
     return tx.table.findMany({where:{...(tableId?{id:tableId}:{}),active:true,capacity:{gte:guests},hall:{active:true,planKey:{in:knownPlans}},
       occupancies:{none:{cancelledAt:null,startsAt:{lt:range.blockedUntil},blockedUntil:{gt:range.startsAt},...(exclude?{id:{not:exclude}}:{})}}},select:tableSelect,orderBy:[{capacity:'asc'},{number:'asc'}]});
@@ -75,16 +75,20 @@ function createBookingManagement(client){
     }
     return {hold,startsAt:b.startsAt,endsAt,blockedUntil:plus(endsAt,cleanup)};
   }
-  async function list(query){
-    keys(query,['date','status','search','page']);const status=query.status||'ALL';
+  async function list(query,canArchive=false){
+    keys(query,['date','status','search','page','scope']);
+    const scope=query.scope??'active';
+    if(!['active','archive'].includes(scope))throw invalid();
+    if(scope==='archive'&&!canArchive)throw error(403,'FORBIDDEN','Недостаточно прав.');
+    const status=query.status||'ALL';
     if(!['ALL','NEW','CONFIRMED','CANCELLED'].includes(status)||typeof (query.search??'')!=='string'||(query.search??'').length>100||!/^\d{1,5}$/.test(query.page??'1')||Number(query.page??1)<1)throw invalid();
     const page=Number(query.page??1),search=query.search?.trim();
-    const where={...(status==='ALL'?{}:{status}),...(query.date?{startsAt:{gte:parseLocal(query.date+'T00:00'),lt:plus(parseLocal(query.date+'T00:00'),1440)}}:{}),
+    const where={archivedAt:scope==='archive'?{not:null}:null,...(status==='ALL'?{}:{status}),...(query.date?{startsAt:{gte:parseLocal(query.date+'T00:00'),lt:plus(parseLocal(query.date+'T00:00'),1440)}}:{}),
       ...(search?{OR:[{guestName:{contains:search,mode:'insensitive'}},{guestPhone:{contains:search}},{requestedTable:{number:{contains:search}}},{assignedTable:{number:{contains:search}}}]}:{})};
-    return run(async(tx,now)=>({now,settings:(await config(tx)).settings,total:await tx.booking.count({where}),newCount:await tx.booking.count({where:{status:'NEW'}}),page,
+    return run(async(tx,now)=>({now,canArchive,scope,settings:(await config(tx)).settings,total:await tx.booking.count({where}),newCount:await tx.booking.count({where:{status:'NEW',archivedAt:null}}),page,
       items:(await tx.booking.findMany({where,include,orderBy:[{createdAt:'desc'},{id:'desc'}],skip:(page-1)*50,take:50})).map(bookingDto)}));
   }
-  async function detail(value){return run(async tx=>bookingDto(await booking(tx,value)));}
+  async function detail(value,canArchive=false){return run(async tx=>bookingDto(await booking(tx,value,{includeArchived:canArchive})));}
   async function available(value,query){
     keys(query,value?['minutes']:['startsAt','endsAt','guests','type']);
     return run(async(tx,now)=>{
@@ -160,8 +164,37 @@ function createBookingManagement(client){
     return run(async(tx,now)=>{
       const range=interval(input,await config(tx),now,{immediate:type==='OCCUPIED',block:type==='BLOCKED'});
       if(!(await candidates(tx,range,type==='BLOCKED'?1:count(input.guests),null,tableId)).length)throw conflict();
-      const o=await tx.tableOccupancy.create({data:{...range,tableId,type}});
+      const o=await tx.tableOccupancy.create({data:{...range,tableId,type,...(type==='OCCUPIED'?{arrivedAt:now,actualGuestCount:count(input.guests)}:{})}});
       await audit(tx,employeeId,'TABLE_'+type,'TableOccupancy',o.id);return o;
+    });
+  }
+  async function arrival(value,input,employeeId){
+    keys(input,['guests']);const guests=count(input.guests);
+    return run(async(tx,now)=>{
+      const b=await booking(tx,value);
+      if(b.status!=='CONFIRMED')throw conflict();
+      const o=b.occupancies.find(x=>x.type==='RESERVATION'&&!x.cancelledAt);
+      if(!o)throw conflict();
+      // Повтор той же операции не увеличивает статистику.
+      if(o.arrivedAt){if(o.actualGuestCount===guests)return bookingDto(b);throw conflict();}
+      if(o.releasedAt||o.startsAt>now||o.endsAt<=now||guests>b.assignedTable.capacity)throw conflict();
+      await tx.tableOccupancy.update({where:{id:o.id},data:{arrivedAt:now,actualGuestCount:guests}});
+      await audit(tx,employeeId,'BOOKING_ARRIVAL','Booking',b.id);
+      return bookingDto(await booking(tx,b.id));
+    });
+  }
+  async function archive(value,input,employeeId){
+    keys(input,[]);
+    return run(async(tx,now)=>{
+      const b=await booking(tx,value,{includeArchived:true});
+      if(b.archivedAt)return bookingDto(b);
+      // Сохраняем историю, реальную посадку и уборку; активную бронь не скрываем.
+      const current=b.occupancies.some(o=>!o.cancelledAt&&!o.releasedAt&&o.endsAt>now);
+      const completed=b.status==='CONFIRMED'&&!current&&(b.endsAt<=now||b.occupancies.some(o=>o.type==='RESERVATION'&&o.releasedAt));
+      if(current||b.status!=='CANCELLED'&&!completed)throw error(409,'BOOKING_ACTIVE','Сначала отмените или завершите бронирование.');
+      await tx.booking.update({where:{id:b.id},data:{archivedAt:now}});
+      await audit(tx,employeeId,'BOOKING_ARCHIVED','Booking',b.id);
+      return bookingDto(await booking(tx,b.id,{includeArchived:true}));
     });
   }
   async function release(value,input,employeeId,byBooking=false){
@@ -181,6 +214,6 @@ function createBookingManagement(client){
       await audit(tx,employeeId,'TABLE_RELEASED','TableOccupancy',o.id);return o;
     });
   }
-  return {list,detail,available,confirm,cancel,create,occupancies,occupy,release};
+  return {list,detail,available,confirm,cancel,create,occupancies,occupy,arrival,archive,release};
 }
 module.exports={createBookingManagement,parseLocal,contact,interval};

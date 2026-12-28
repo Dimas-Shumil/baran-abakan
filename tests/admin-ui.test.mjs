@@ -19,7 +19,7 @@ test('Admin preview requires explicit development opt-in and local request',()=>
  assert.equal(canPreview(dev,{...req,socket:{remoteAddress:'10.0.0.1'}}),false);
 });
 test('Every admin route renders HTML layout and private assets, login is isolated',async()=>{
- assert.equal(Object.keys(adminPages).length,12);
+ assert.equal(Object.keys(adminPages).length,13);
  for(const [url,page] of Object.entries(adminPages)){
   const html=await renderAdminPage(root,page);
   assert.match(html,/<!doctype html>/);assert.match(html,/noindex,nofollow/);assert.match(html,/site\/css\/admin\/admin.css/);assert.match(html,new RegExp('data-page="'+page+'"'));
