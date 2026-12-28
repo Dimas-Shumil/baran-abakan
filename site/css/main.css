@@ -190,7 +190,7 @@ select:not([multiple])[size="1"] {
   }
 }
 .draft-section h2 {
-  font: 700 2.2rem/1.15 var(--font-heading);
+  font: 700 2.2rem / 1.15 var(--font-heading);
   text-transform: uppercase;
   margin-bottom: 12px;
 }
@@ -406,7 +406,7 @@ html.lenis body {
 }
 
 .site-header__brand-name {
-  font: 400 1.15rem/1.1 var(--font-display);
+  font: 400 1.15rem / 1.1 var(--font-display);
   padding: 4px 0 4px 14px;
   border-left: 1px solid rgba(33, 23, 16, 0.22);
   white-space: nowrap;
@@ -444,7 +444,7 @@ html.lenis body {
   align-items: center;
   min-height: 44px;
   color: var(--color-ink);
-  font: 400 clamp(1.04rem, 1.3vw, 1.35rem)/1.15 var(--font-display);
+  font: 400 clamp(1.04rem, 1.3vw, 1.35rem) / 1.15 var(--font-display);
   white-space: nowrap;
   text-decoration: none;
 }
@@ -475,7 +475,7 @@ html.lenis body {
   display: flex;
   align-items: center;
   gap: 5px;
-  font: 500 1.1rem/1 var(--font-display);
+  font: 500 1.1rem / 1 var(--font-display);
   white-space: nowrap;
 }
 
@@ -634,7 +634,7 @@ html.lenis body {
   }
   .site-header__languages[data-language-ready] {
     position: relative;
-    font: 500 18px/1 var(--font-display);
+    font: 500 18px / 1 var(--font-display);
   }
   .site-header__languages[data-language-ready] .site-header__language-toggle {
     display: inline-flex;
@@ -796,7 +796,7 @@ html.lenis body {
     flex: 0 0 auto;
   }
   .site-header__navigation li {
-    grid-column: 1/-1;
+    grid-column: 1 / -1;
     min-width: 0;
   }
   .site-header__navigation a {
@@ -842,7 +842,7 @@ html.lenis body {
     flex: 0 0 auto;
     min-height: 44px;
     padding: 0;
-    font: 500 clamp(0.67rem, 3.2vw, 0.92rem)/1.2 var(--font-ui);
+    font: 500 clamp(0.67rem, 3.2vw, 0.92rem) / 1.2 var(--font-ui);
     white-space: nowrap;
     color: var(--color-wine);
   }
@@ -852,7 +852,7 @@ html.lenis body {
     flex: 0 0 auto;
     width: calc(100% + 28px);
     height: clamp(25px, 5vh, 44px);
-    background: url("/site/img/mobile-menu-ornament.webp") center bottom/auto 100% repeat-x;
+    background: url("/site/img/mobile-menu-ornament.webp") center bottom / auto 100% repeat-x;
     opacity: 0.88;
     pointer-events: none;
     -webkit-mask-image: linear-gradient(to bottom, transparent, #000 25%);
@@ -988,7 +988,7 @@ html.lenis body {
   justify-content: center;
   gap: 9px;
   min-width: 0;
-  font: 400 clamp(1.25rem, 1.7vw, 1.8rem)/1.2 var(--font-display);
+  font: 400 clamp(1.25rem, 1.7vw, 1.8rem) / 1.2 var(--font-display);
 }
 
 .site-footer a {
@@ -1014,7 +1014,7 @@ html.lenis body {
   width: 44px;
   height: 44px;
   border-radius: 50%;
-  font: 700 0.83rem/1 var(--font-ui);
+  font: 700 0.83rem / 1 var(--font-ui);
 }
 
 .site-footer__bottom {
@@ -1025,7 +1025,7 @@ html.lenis body {
   align-items: center;
   flex-wrap: wrap;
   gap: 12px 24px;
-  font: 400 clamp(0.85rem, 1.1vw, 1rem)/1.4 var(--font-ui);
+  font: 400 clamp(0.85rem, 1.1vw, 1rem) / 1.4 var(--font-ui);
 }
 
 @media (hover: hover) {
@@ -1044,7 +1044,7 @@ html.lenis body {
     gap: 22px 14px;
   }
   .site-footer__brand {
-    grid-column: 1/-1;
+    grid-column: 1 / -1;
     padding: 0;
   }
   .site-footer__brand img {
@@ -1082,7 +1082,7 @@ html.lenis body {
   padding: 9px 32px 11px;
   color: var(--color-cream);
   background: transparent;
-  font: 400 clamp(1.13rem, 1.8vw, 1.45rem)/1.15 var(--font-display);
+  font: 400 clamp(1.13rem, 1.8vw, 1.45rem) / 1.15 var(--font-display);
   text-align: center;
   text-decoration: none;
   text-shadow: var(--text-shadow-light);
@@ -1177,6 +1177,69 @@ html.lenis body {
   object-position: center;
 }
 
+.hero__video {
+  position: absolute;
+  z-index: -2;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 450ms ease;
+}
+
+.hero[data-hero-video-state=playing] .hero__video {
+  opacity: 1;
+}
+
+.hero__video-toggle {
+  position: absolute;
+  z-index: 1;
+  top: clamp(112px, 16vh, 154px);
+  right: clamp(16px, 4vw, 48px);
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 1px solid rgba(255, 246, 235, 0.6);
+  border-radius: 50%;
+  color: var(--color-cream);
+  background: rgba(33, 23, 16, 0.64);
+  box-shadow: 0 3px 12px rgba(17, 13, 10, 0.2);
+}
+.hero__video-toggle:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 5px;
+}
+
+.hero__video-toggle svg {
+  grid-area: 1 / 1;
+  width: 20px;
+  height: 20px;
+}
+
+.hero__video-play-icon, .hero__video-toggle[data-paused=true] .hero__video-pause-icon {
+  display: none;
+}
+
+.hero__video-toggle[data-paused=true] .hero__video-play-icon {
+  display: block;
+}
+
+@media (hover: hover) {
+  .hero__video-toggle:hover {
+    background: rgba(33, 23, 16, 0.9);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hero__video {
+    transition: none;
+  }
+}
 .hero::before {
   content: "";
   position: absolute;
@@ -1196,14 +1259,14 @@ html.lenis body {
 
 .hero__kicker {
   margin-bottom: 10px;
-  font: 400 clamp(0.85rem, 1.4vw, 1.25rem)/1.45 var(--font-ui);
+  font: 400 clamp(0.85rem, 1.4vw, 1.25rem) / 1.45 var(--font-ui);
   letter-spacing: 0.32em;
   text-transform: uppercase;
 }
 
 .hero__title {
   margin: 0 0 16px;
-  font: 700 clamp(3rem, 6.4vw, 6rem)/1.12 var(--font-heading);
+  font: 700 clamp(3rem, 6.4vw, 6rem) / 1.12 var(--font-heading);
   letter-spacing: 0;
   text-transform: uppercase;
   text-wrap: balance;
@@ -1248,12 +1311,12 @@ html.lenis body {
 }
 
 .hero-event__eyebrow {
-  font: 400 clamp(0.9rem, 1.4vw, 1.15rem)/1.2 var(--font-display);
+  font: 400 clamp(0.9rem, 1.4vw, 1.15rem) / 1.2 var(--font-display);
   color: var(--color-muted);
 }
 
 .hero-event__title {
-  font: 700 clamp(1.4rem, 2.6vw, 2.1rem)/1.1 var(--font-heading);
+  font: 700 clamp(1.4rem, 2.6vw, 2.1rem) / 1.1 var(--font-heading);
   text-transform: uppercase;
   overflow-wrap: anywhere;
 }
@@ -1268,7 +1331,7 @@ html.lenis body {
   display: flex;
   justify-content: center;
   gap: 0.35em;
-  font: 400 clamp(1.9rem, 3.8vw, 3.2rem)/1 var(--font-display);
+  font: 400 clamp(1.9rem, 3.8vw, 3.2rem) / 1 var(--font-display);
   font-variant-numeric: lining-nums tabular-nums;
   white-space: nowrap;
 }
@@ -1279,7 +1342,7 @@ html.lenis body {
   max-width: 230px;
   margin: 4px auto 0;
   color: var(--color-muted);
-  font: 400 0.98rem/1.15 var(--font-display);
+  font: 400 0.98rem / 1.15 var(--font-display);
 }
 
 .hero-event__details {
@@ -1287,7 +1350,7 @@ html.lenis body {
   display: inline-flex;
   align-items: center;
   min-height: 44px;
-  font: 400 clamp(1.2rem, 2vw, 1.65rem)/1.1 var(--font-display);
+  font: 400 clamp(1.2rem, 2vw, 1.65rem) / 1.1 var(--font-display);
   text-decoration: none;
   transition: color var(--transition), transform var(--transition), text-shadow var(--transition);
 }
@@ -1406,7 +1469,7 @@ html.lenis body {
 
 .about__title {
   color: var(--section-heading);
-  font: 700 clamp(2.7rem, 4.5vw, 5rem)/1.12 var(--font-heading);
+  font: 700 clamp(2.7rem, 4.5vw, 5rem) / 1.12 var(--font-heading);
   text-transform: uppercase;
   letter-spacing: 0;
   max-width: 22ch;
@@ -1415,7 +1478,7 @@ html.lenis body {
 }
 
 .about__copy {
-  font: 400 clamp(0.95rem, 1.15vw, 1.2rem)/1.65 var(--font-ui);
+  font: 400 clamp(0.95rem, 1.15vw, 1.2rem) / 1.65 var(--font-ui);
   max-width: 74ch;
   margin: 0 auto;
 }
@@ -1451,7 +1514,7 @@ html.lenis body {
 .about__closing {
   margin-top: 24px;
   color: var(--section-heading);
-  font: 500 clamp(1.7rem, 2.45vw, 2.9rem)/1.13 var(--font-display);
+  font: 500 clamp(1.7rem, 2.45vw, 2.9rem) / 1.13 var(--font-display);
 }
 
 .about__mosaic {
@@ -1524,7 +1587,7 @@ html.lenis body {
   border-radius: var(--radius-pill);
   background: rgba(33, 23, 16, 0.78);
   color: #fff;
-  font: 400 0.85rem/1.1 var(--font-ui);
+  font: 400 0.85rem / 1.1 var(--font-ui);
   text-shadow: none;
   display: none;
 }
@@ -1584,7 +1647,7 @@ html.lenis body {
   border-radius: var(--radius-pill);
   background: transparent;
   color: var(--section-heading);
-  font: 500 1.25rem/1.2 var(--font-display);
+  font: 500 1.25rem / 1.2 var(--font-display);
   text-align: center;
   text-shadow: none;
   transition: transform var(--transition), opacity var(--transition);
@@ -1667,7 +1730,7 @@ html.lenis body {
 
 .menu__title {
   margin-bottom: clamp(25px, 3.5vw, 60px);
-  font: 700 clamp(4rem, 8.3vw, 8.7rem)/1.12 var(--font-heading);
+  font: 700 clamp(4rem, 8.3vw, 8.7rem) / 1.12 var(--font-heading);
   text-transform: uppercase;
   letter-spacing: 0;
 }
@@ -1689,7 +1752,7 @@ html.lenis body {
   display: block;
   position: relative;
   isolation: isolate;
-  aspect-ratio: 2/3;
+  aspect-ratio: 2 / 3;
   overflow: hidden;
   border-radius: var(--radius-frame);
   background: #211710;
@@ -1720,7 +1783,7 @@ html.lenis body {
   top: clamp(16px, 2vw, 32px);
   left: clamp(16px, 2vw, 32px);
   right: 12px;
-  font: 700 clamp(1.7rem, 2.45vw, 3rem)/1.12 var(--font-heading);
+  font: 700 clamp(1.7rem, 2.45vw, 3rem) / 1.12 var(--font-heading);
   text-transform: uppercase;
   text-shadow: var(--text-shadow-light);
 }
@@ -1804,7 +1867,7 @@ html.lenis body {
 }
 
 .events__title {
-  font: 700 clamp(3rem, 5.7vw, 6.7rem)/1.12 var(--font-heading);
+  font: 700 clamp(3rem, 5.7vw, 6.7rem) / 1.12 var(--font-heading);
   text-transform: uppercase;
   min-width: 0;
   overflow-wrap: break-word;
@@ -1814,7 +1877,7 @@ html.lenis body {
 
 .events__all {
   color: var(--events-heading);
-  font: 500 clamp(1.15rem, 1.75vw, 1.7rem)/1.2 var(--font-display);
+  font: 500 clamp(1.15rem, 1.75vw, 1.7rem) / 1.2 var(--font-display);
   text-decoration: none;
   flex: 0 0 auto;
   padding: 10px 0;
@@ -1842,7 +1905,7 @@ html.lenis body {
 
 .event-card__visual {
   overflow: hidden;
-  aspect-ratio: 4/3;
+  aspect-ratio: 4 / 3;
   background: #39271d;
 }
 
@@ -1863,7 +1926,7 @@ html.lenis body {
 
 .event-card__title {
   color: var(--events-heading);
-  font: 700 clamp(1.3rem, 2vw, 2.5rem)/1.12 var(--font-heading);
+  font: 700 clamp(1.3rem, 2vw, 2.5rem) / 1.12 var(--font-heading);
   text-transform: uppercase;
   letter-spacing: 0;
   margin: 0;
@@ -1871,11 +1934,11 @@ html.lenis body {
 }
 
 .event-card__date {
-  font: 500 clamp(1.15rem, 1.5vw, 1.6rem)/1.15 var(--font-display);
+  font: 500 clamp(1.15rem, 1.5vw, 1.6rem) / 1.15 var(--font-display);
 }
 
 .event-card__description {
-  font: 500 clamp(1.03rem, 1.3vw, 1.4rem)/1.38 var(--font-display);
+  font: 500 clamp(1.03rem, 1.3vw, 1.4rem) / 1.38 var(--font-display);
 }
 
 .events__grid .event-card:first-child {
@@ -1906,7 +1969,7 @@ html.lenis body {
 }
 
 .events__empty {
-  font: 400 1.6rem/1.3 var(--font-display);
+  font: 400 1.6rem / 1.3 var(--font-display);
 }
 
 @media (hover: hover) {
@@ -1955,7 +2018,7 @@ html.lenis body {
     gap: 24px;
   }
   .events__grid .event-card:first-child {
-    grid-column: 1/-1;
+    grid-column: 1 / -1;
     grid-row: auto;
   }
   .events__grid .event-card:nth-child(3) {
@@ -2052,7 +2115,7 @@ html.lenis body {
     gap: 15px;
   }
   .events[data-events-preview] .event-card .event-card__visual {
-    aspect-ratio: 4/3;
+    aspect-ratio: 4 / 3;
   }
   .events[data-events-preview] .event-card .event-card__copy {
     gap: 8px;
@@ -2077,7 +2140,7 @@ html.lenis body {
 
 .booking__title {
   color: var(--booking-wine);
-  font: 700 clamp(2.9rem, 6.8vw, 7rem)/1.12 var(--font-heading);
+  font: 700 clamp(2.9rem, 6.8vw, 7rem) / 1.12 var(--font-heading);
   text-transform: uppercase;
   letter-spacing: 0;
   margin-bottom: 14px;
@@ -2141,7 +2204,7 @@ html.lenis body {
 
 .booking__plan {
   position: relative;
-  aspect-ratio: var(--plan-ratio, 3/2);
+  aspect-ratio: var(--plan-ratio, 3 / 2);
   width: 100%;
   margin-inline: auto;
 }
@@ -2195,7 +2258,7 @@ html.lenis body {
   border-radius: 4px;
   background: #f9eedb;
   color: var(--booking-wine);
-  font: 600 clamp(0.7rem, 1.15vw, 1.1rem)/1 var(--font-ui);
+  font: 600 clamp(0.7rem, 1.15vw, 1.1rem) / 1 var(--font-ui);
   box-shadow: 0 1px 5px rgba(32, 22, 15, 0.3333333333);
   pointer-events: none;
 }
@@ -2246,7 +2309,7 @@ html.lenis body {
 .booking__photo img {
   display: block;
   width: 100%;
-  aspect-ratio: 4/3;
+  aspect-ratio: 4 / 3;
   object-fit: cover;
   border-radius: var(--radius-frame);
 }
@@ -2258,7 +2321,7 @@ html.lenis body {
 }
 
 .booking__summary h3 {
-  font: 700 clamp(2rem, 3vw, 4rem)/1.12 var(--font-heading);
+  font: 700 clamp(2rem, 3vw, 4rem) / 1.12 var(--font-heading);
   text-transform: uppercase;
   color: var(--booking-wine);
   margin-bottom: 10px;
@@ -2275,7 +2338,7 @@ html.lenis body {
   color: var(--booking-wine);
   border-radius: var(--radius-frame);
   background: transparent;
-  font: 500 0.9rem/1.3 var(--font-ui);
+  font: 500 0.9rem / 1.3 var(--font-ui);
   padding: 12px 16px;
   cursor: pointer;
 }
@@ -2627,12 +2690,12 @@ html.lenis body {
 
 .contacts__title {
   margin: 0 0 12px;
-  font: 700 clamp(3rem, 6.3vw, 7rem)/1.12 var(--font-heading);
+  font: 700 clamp(3rem, 6.3vw, 7rem) / 1.12 var(--font-heading);
   text-transform: uppercase;
 }
 
 .contacts__welcome {
-  font: 400 clamp(1.7rem, 3vw, 3.25rem)/1.1 var(--font-display);
+  font: 400 clamp(1.7rem, 3vw, 3.25rem) / 1.1 var(--font-display);
   font-style: italic;
   margin-bottom: clamp(24px, 3vw, 44px);
 }
@@ -2662,14 +2725,14 @@ html.lenis body {
 }
 
 .contacts__item dt {
-  font: 700 0.85rem/1.2 var(--font-ui);
+  font: 700 0.85rem / 1.2 var(--font-ui);
   text-transform: uppercase;
   margin-bottom: 5px;
 }
 
 .contacts__item dd {
   margin: 0;
-  font: 400 clamp(1.35rem, 1.9vw, 2rem)/1.18 var(--font-display);
+  font: 400 clamp(1.35rem, 1.9vw, 2rem) / 1.18 var(--font-display);
   color: #211710;
 }
 
@@ -2779,7 +2842,7 @@ html.lenis body {
 }
 
 .policy-page h1 {
-  font: 700 clamp(2rem, 6vw, 4rem)/1.14 var(--font-heading);
+  font: 700 clamp(2rem, 6vw, 4rem) / 1.14 var(--font-heading);
   color: #701014;
   margin-bottom: 24px;
   overflow-wrap: break-word;
@@ -2896,7 +2959,7 @@ html.lenis body {
 .events__filters a,
 .events__pagination a {
   color: var(--events-heading);
-  font: 500 1.25rem/1.3 var(--font-display);
+  font: 500 1.25rem / 1.3 var(--font-display);
   text-decoration: none;
   padding: 8px 14px;
   border: 1px solid transparent;
@@ -2922,7 +2985,7 @@ html.lenis body {
 
 .event-card__category {
   color: var(--events-heading);
-  font: 500 1rem/1.3 var(--font-display);
+  font: 500 1rem / 1.3 var(--font-display);
 }
 
 .publication-detail {
@@ -2933,7 +2996,7 @@ html.lenis body {
 
 .publication-detail .event-card__visual {
   max-width: 900px;
-  aspect-ratio: 16/9;
+  aspect-ratio: 16 / 9;
 }
 
 .publication-detail .event-card__description {
@@ -2942,7 +3005,7 @@ html.lenis body {
 }
 
 .events__archive .events__grid .event-card:first-child .event-card__visual {
-  aspect-ratio: 4/3;
+  aspect-ratio: 4 / 3;
 }
 
 .events__archive .events__grid .event-card:first-child .event-card__title {

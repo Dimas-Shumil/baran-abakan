@@ -191,3 +191,18 @@ test('Необработанное исключение даёт безопас�
   assert.doesNotMatch(JSON.stringify(logs), /PRIVATE_INTERNAL_DETAIL/);
   assert.ok(logs.some(entry => entry.event === 'http_error' && entry.requestId === response.headers.get('x-request-id')));
 });
+
+test('Hero WebM: own MIME, byte ranges and immutable content-addressed cache', async () => {
+  const html = await readFile(path.join(root, 'public/index.html'), 'utf8');
+  for (const [, url] of html.matchAll(/data-src-(?:mobile|desktop)="([^"]+\.webm)"/g)) {
+    const head = await fetch(dev + url, { method: 'HEAD' });
+    assert.equal(head.status, 200);
+    assert.match(head.headers.get('content-type'), /^video\/webm/);
+    assert.match(head.headers.get('cache-control'), /immutable/);
+    const part = await fetch(dev + url, { headers: { Range: 'bytes=0-31' } });
+    assert.equal(part.status, 206);
+    assert.match(part.headers.get('content-range'), /^bytes 0-31\//);
+    assert.equal((await part.arrayBuffer()).byteLength, 32);
+  }
+  assert.equal([...html.matchAll(/data-src-(?:mobile|desktop)="([^"]+\.webm)"/g)].length, 2);
+});

@@ -63,7 +63,12 @@ function publicRoutes(root, config) {
       index: false,
       redirect: false,
       fallthrough: true,
-      maxAge: 0
+      maxAge: 0,
+      setHeaders(res, filename) {
+        if (directory === 'video' && /^hero-(?:mobile|desktop)-[a-f0-9]{12}\.webm$/.test(path.basename(filename))) {
+          res.setHeader('Cache-Control', 'public, max-age=31536000, immutable');
+        }
+      }
     }), notFound);
   }
 
