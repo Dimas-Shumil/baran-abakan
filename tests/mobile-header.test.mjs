@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
-import { initHeader } from '../site/scripts/components/header.js';
+import { initHeader, initLanguageSwitch } from '../site/scripts/components/header.js';
 
 const read = file => readFile(new URL('../' + file, import.meta.url), 'utf8');
 
@@ -22,7 +22,7 @@ test('Меню не меняет систему координат при отк
   const css = await read('site/css/main.css');
   assert.match(css, /\.site-header__bar\s*\{[^}]*backdrop-filter:\s*none;[^}]*\}/);
   assert.match(css, /\.site-header__bar::before\s*\{[^}]*backdrop-filter:\s*blur\(18px\)/);
-  assert.match(css, /\.site-header__navigation\s*\{\s*position:\s*fixed;[^}]*inset:\s*0;[^}]*height:\s*100dvh;/);
+  assert.match(css, /\.site-header__navigation\s*\{\s*position:\s*fixed;[^}]*inset:\s*0;[^}]*justify-self:\s*stretch;[^}]*width:\s*100%;[^}]*height:\s*100dvh;/);
   assert.doesNotMatch(css, /\.site-header\[data-menu-open=true\]\s+\.site-header__bar\s*\{/);
   assert.match(css, /\.site-header__navigation\s+\.site-header__menu-booking\s*\{\s*display:\s*none;/);
   assert.match(css, /scrollbar-gutter:\s*stable/);
@@ -46,7 +46,7 @@ test('Открытие, Escape, переход по ссылке и смена �
   globalThis.window = {matchMedia:()=>media};
   globalThis.document = {documentElement:{classList},body:{classList},querySelectorAll:()=>[main,footer],
     addEventListener(key,fn){listeners[key]=fn;},getElementById:()=>null};
-  const header = {dataset:{},querySelector(selector){return selector==='[data-header-toggle]'?toggle:nav;},
+  const header = {dataset:{},querySelector(selector){return selector==='[data-header-toggle]'?toggle:selector==='[data-header-nav]'?nav:null;},
     addEventListener(key,fn){headerListeners[key]=fn;}};
   initHeader(header);
   assert.equal(nav.inert,true);
@@ -71,4 +71,75 @@ test('Открытие, Escape, переход по ссылке и смена �
   assert.equal(header.dataset.menuOpen,'false');
   assert.equal(nav.inert,false);
   assert.equal(toggles.get('menu-open'),false);
+});
+
+for (const [file, language] of [['public/index.html','RU'], ['public/en/index.html','EN']]) {
+  test(file + ': кнопка показывает текущий язык и сохраняет обе ссылки', async () => {
+    const html = await read(file);
+    assert.match(html, new RegExp('aria-controls="header-language-options" data-language-toggle>' + language + '</button>'));
+    const panel = html.match(/<div class="site-header__language-options"[^>]*>[\s\S]*?<\/div>/)?.[0];
+    assert.ok(panel);
+    assert.match(panel, /href="\/" lang="ru" hreflang="ru"(?: aria-current="page")?>RU<\/a>/);
+    assert.match(panel, /href="\/en\/" lang="en" hreflang="en"(?: aria-current="page")?>EN<\/a>/);
+    assert.equal((panel.match(/aria-current="page"/g) || []).length, 1);
+    assert.match(panel, new RegExp('aria-current="page">' + language + '</a>'));
+  });
+}
+
+test('Среднее начертание и выпадающий язык включены в мобильную сборку', async () => {
+  const css = await read('site/css/main.css');
+  assert.match(css, /cormorant-garamond-medium\.woff2[^}]*font-weight:\s*500/);
+  assert.match(css, /\.site-header__language-toggle\s*\{\s*display:\s*none;/);
+  assert.match(css, /\.site-header__language-options\s*\{[^}]*position:\s*absolute;[^}]*top:\s*calc\(100% \+ 6px\)/);
+  assert.match(css, /\.site-header__navigation a\s*\{[^}]*font-weight:\s*500;[^}]*font-size:\s*28px;/);
+  const font = await readFile(new URL('../site/fonts/cormorant-garamond-medium.woff2', import.meta.url));
+  assert.equal(font.toString('ascii', 0, 4), 'wOF2');
+});
+
+test('Dropdown: повторный клик, Escape, выбор активного языка, внешняя область и desktop', t => {
+  const oldDocument = globalThis.document;
+  t.after(() => { if (oldDocument === undefined) delete globalThis.document; else globalThis.document = oldDocument; });
+  const listeners = {}, triggerListeners = {}, panelListeners = {};
+  const trigger = {attrs:{}, focused:false, setAttribute(k,v){this.attrs[k]=v;},addEventListener(k,f){triggerListeners[k]=f;},focus(){this.focused=true;}};
+  const current = {hasAttribute:k=>k==='aria-current'};
+  const other = {hasAttribute:()=>false};
+  const panel = {attrs:{}, contains(el){return el===current||el===other;},setAttribute(k,v){this.attrs[k]=v;},removeAttribute(k){delete this.attrs[k];},addEventListener(k,f){panelListeners[k]=f;}};
+  const switcher = {dataset:{},contains(el){return el===trigger||el===panel||panel.contains(el);},querySelector(sel){return sel==='[data-language-toggle]'?trigger:panel;}};
+  globalThis.document = {addEventListener(k,f){listeners[k]=f;},activeElement:null};
+  const media = {matches:true};
+  const close = initLanguageSwitch({querySelector:()=>switcher},media);
+  assert.equal(switcher.dataset.languageReady,'true');
+  assert.equal(trigger.attrs['aria-expanded'],'false');
+  assert.equal(panel.inert,true);
+  triggerListeners.click();
+  assert.equal(trigger.attrs['aria-expanded'],'true');
+  assert.equal(panel.inert,false);
+  assert.equal(panel.attrs['aria-hidden'],undefined);
+  triggerListeners.click();
+  assert.equal(panel.inert,true);
+  triggerListeners.click();
+  let prevented=false;
+  listeners.keydown({key:'Escape',preventDefault(){prevented=true;}});
+  assert.equal(prevented,true);
+  assert.equal(trigger.focused,true);
+  assert.equal(panel.inert,true);
+  triggerListeners.click();
+  prevented=false;
+  panelListeners.click({target:{closest:()=>current},preventDefault(){prevented=true;}});
+  assert.equal(prevented,true);
+  assert.equal(panel.inert,true);
+  triggerListeners.click();
+  prevented=false;
+  panelListeners.click({target:{closest:()=>other},preventDefault(){prevented=true;}});
+  assert.equal(prevented,false);
+  assert.equal(panel.inert,true);
+  triggerListeners.click();
+  listeners.click({target:{}});
+  assert.equal(panel.inert,true);
+  triggerListeners.click();
+  media.matches=false;
+  close();
+  assert.equal(panel.inert,false);
+  assert.equal(panel.attrs['aria-hidden'],undefined);
+  assert.equal(trigger.attrs['aria-expanded'],'false');
 });

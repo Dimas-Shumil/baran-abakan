@@ -6,9 +6,9 @@
   --color-wine-hover: #a2383b;
   --color-cream: #fff6eb;
   --color-muted: #e3cdb6;
-  --font-display: "Cormorant Garamond", Georgia, serif;
-  --font-heading: "Oswald", "Arial Narrow", Arial, sans-serif;
-  --font-ui: "Manrope", Arial, sans-serif;
+  --font-display: 'Cormorant Garamond', Georgia, serif;
+  --font-heading: 'Oswald', 'Arial Narrow', Arial, sans-serif;
+  --font-ui: 'Manrope', Arial, sans-serif;
   --space-1: 4px;
   --space-2: 8px;
   --space-3: 12px;
@@ -18,12 +18,19 @@
   --radius-frame: 6px;
   --radius-card: 22px;
   --radius-pill: 999px;
-  --transition: 360ms cubic-bezier(.22, 1, .36, 1);
-  --text-shadow-light: 0 1px 2px rgba(17, 13, 10, .36), 0 4px 10px rgba(17, 13, 10, .20);
-  --text-shadow-heading: 1px 2px 2px rgba(17, 13, 10, .30), 3px 6px 6px rgba(17, 13, 10, .22), 6px 12px 16px rgba(17, 13, 10, .13);
-  --text-shadow-dark: 0 1px 1px rgba(255, 246, 235, .35);
-  --shadow-button: inset 0 1px 0 rgba(255, 246, 235, .14), 0 2px 3px rgba(17, 13, 10, .18), 0 8px 14px -5px rgba(17, 13, 10, .30);
-  --shadow-button-hover: inset 0 1px 0 rgba(255, 246, 235, .20), 0 4px 8px rgba(17, 13, 10, .24), 0 12px 20px -6px rgba(17, 13, 10, .36);
+  --transition: 360ms cubic-bezier(0.22, 1, 0.36, 1);
+  --text-shadow-light:
+    0 1px 2px rgba(17, 13, 10, 0.36), 0 4px 10px rgba(17, 13, 10, 0.2);
+  --text-shadow-heading:
+    1px 2px 2px rgba(17, 13, 10, 0.3), 3px 6px 6px rgba(17, 13, 10, 0.22),
+    6px 12px 16px rgba(17, 13, 10, 0.13);
+  --text-shadow-dark: 0 1px 1px rgba(255, 246, 235, 0.35);
+  --shadow-button:
+    inset 0 1px 0 rgba(255, 246, 235, 0.14), 0 2px 3px rgba(17, 13, 10, 0.18),
+    0 8px 14px -5px rgba(17, 13, 10, 0.3);
+  --shadow-button-hover:
+    inset 0 1px 0 rgba(255, 246, 235, 0.2), 0 4px 8px rgba(17, 13, 10, 0.24),
+    0 12px 20px -6px rgba(17, 13, 10, 0.36);
 }
 
 @font-face {
@@ -31,6 +38,13 @@
   src: url("../fonts/cormorant-garamond-regular.woff2") format("woff2");
   font-style: normal;
   font-weight: 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Cormorant Garamond";
+  src: url("../fonts/cormorant-garamond-medium.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 500;
   font-display: swap;
 }
 @font-face {
@@ -47,15 +61,23 @@
   font-weight: 700;
   font-display: swap;
 }
-*, *::before, *::after {
+*,
+*::before,
+*::after {
   box-sizing: border-box;
 }
 
-body, h1, h2, p {
+body,
+h1,
+h2,
+p {
   margin: 0;
 }
 
-button, input, select, textarea {
+button,
+input,
+select,
+textarea {
   font: inherit;
 }
 
@@ -92,15 +114,18 @@ body {
   text-shadow: var(--text-shadow-dark);
 }
 
-a, button {
+a,
+button {
   transition: color var(--transition), background-color var(--transition), border-color var(--transition), box-shadow var(--transition), text-shadow var(--transition), transform var(--transition);
 }
 
-a:active, button:not(:disabled):active {
+a:active,
+button:not(:disabled):active {
   transform: translateY(1px);
 }
 
-html.menu-open, body.menu-open {
+html.menu-open,
+body.menu-open {
   overflow: hidden;
   overscroll-behavior: none;
 }
@@ -171,7 +196,9 @@ select:not([multiple])[size="1"] {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after {
+  *,
+  *::before,
+  *::after {
     scroll-behavior: auto !important;
     animation-duration: 0.01ms !important;
     transition-duration: 0.01ms !important;
@@ -450,6 +477,16 @@ html.lenis body {
   white-space: nowrap;
 }
 
+.site-header__language-options {
+  display: flex;
+  align-items: center;
+  gap: inherit;
+}
+
+.site-header__language-toggle {
+  display: none;
+}
+
 .site-header__languages a {
   display: inline-flex;
   align-items: center;
@@ -473,13 +510,15 @@ html.lenis body {
   .site-header__brand:hover .site-header__logo {
     transform: scale(1.035);
   }
-  .site-header__navigation a:hover, .site-header__languages a:hover {
+  .site-header__navigation a:hover,
+  .site-header__languages a:hover {
     color: var(--color-wine);
     transform: translateY(-2px);
     text-shadow: 0 2px 6px rgba(132, 41, 44, 0.16);
   }
 }
-.site-header__navigation a:active, .site-header__languages a:active {
+.site-header__navigation a:active,
+.site-header__languages a:active {
   transform: translateY(1px);
   color: var(--color-wine);
 }
@@ -585,6 +624,81 @@ html.lenis body {
   .site-header[data-menu-open=true] .site-header__languages {
     border: 0;
   }
+  .site-header__languages[data-language-ready] {
+    position: relative;
+    font: 500 14px/1 var(--font-display);
+  }
+  .site-header__languages[data-language-ready] .site-header__language-toggle {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 44px;
+    min-height: 44px;
+    padding: 0 6px;
+    border: 0;
+    border-radius: var(--radius-frame);
+    background: transparent;
+    font: inherit;
+    color: var(--color-wine);
+    cursor: pointer;
+  }
+  .site-header__languages[data-language-ready] .site-header__language-toggle:focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 5px;
+  }
+  .site-header__languages[data-language-ready] .site-header__language-toggle[aria-expanded=true] {
+    background: rgba(132, 41, 44, 0.08);
+  }
+  .site-header__languages[data-language-ready] .site-header__language-options {
+    position: absolute;
+    z-index: 4;
+    top: calc(100% + 6px);
+    right: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 2px;
+    min-width: 64px;
+    padding: 4px;
+    background: var(--color-paper);
+    border: 1px solid rgba(33, 23, 16, 0.14);
+    border-radius: 12px;
+    box-shadow: 0 8px 20px rgba(17, 13, 10, 0.15);
+    text-shadow: none;
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transform: translateY(-7px);
+    transform-origin: top center;
+    transition: opacity var(--transition), transform var(--transition), visibility var(--transition);
+  }
+  .site-header__languages[data-language-ready][data-language-open=true] .site-header__language-options {
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+    transform: none;
+  }
+  .site-header__languages[data-language-ready] .site-header__language-options > span {
+    display: none;
+  }
+  .site-header__languages[data-language-ready] .site-header__language-options a {
+    justify-content: center;
+    min-height: 44px;
+    padding: 6px 12px;
+    border-radius: 7px;
+    color: var(--color-ink);
+    transform: none;
+    text-shadow: none;
+  }
+  .site-header__languages[data-language-ready] .site-header__language-options a[aria-current] {
+    color: var(--color-wine);
+    background: rgba(132, 41, 44, 0.09);
+  }
+  .site-header__languages[data-language-ready] .site-header__language-options a:hover,
+  .site-header__languages[data-language-ready] .site-header__language-options a:active {
+    color: var(--color-wine);
+    background: rgba(132, 41, 44, 0.08);
+  }
   .site-header__brand-name {
     display: none;
   }
@@ -632,7 +746,11 @@ html.lenis body {
     position: fixed;
     z-index: -2;
     inset: 0;
-    width: auto;
+    justify-self: stretch;
+    align-self: stretch;
+    width: 100%;
+    max-width: none;
+    margin: 0;
     height: 100vh;
     height: 100dvh;
     display: flex;
@@ -672,7 +790,8 @@ html.lenis body {
     grid-column: 1/-1;
     min-width: 0;
   }
-  .site-header__navigation li:nth-child(4), .site-header__navigation li:nth-child(5) {
+  .site-header__navigation li:nth-child(4),
+  .site-header__navigation li:nth-child(5) {
     grid-column: auto;
   }
   .site-header__navigation a {
@@ -680,10 +799,15 @@ html.lenis body {
     justify-content: flex-start;
     min-height: 54px;
     padding: 5px 0;
-    font-size: clamp(1.55rem, 7.2vw, 2rem);
+    font-weight: 500;
+    font-size: 28px;
     line-height: 1.15;
     white-space: normal;
     overflow-wrap: anywhere;
+  }
+  .site-header__navigation li:nth-child(4) a,
+  .site-header__navigation li:nth-child(5) a {
+    font-size: 24px;
   }
   .site-header__navigation .site-header__menu-booking {
     display: flex;
@@ -694,7 +818,8 @@ html.lenis body {
     min-height: 54px;
     margin: clamp(22px, 4vh, 40px) auto 16px;
     padding: 10px 18px;
-    font-size: clamp(1.25rem, 5.4vw, 1.7rem);
+    font-weight: 500;
+    font-size: 22px;
     text-align: center;
     color: var(--color-cream);
     border-radius: var(--radius-pill);
@@ -751,6 +876,9 @@ html.lenis body {
   .site-header__languages a {
     min-height: 40px;
   }
+  .site-header__languages[data-language-ready] .site-header__language-options a {
+    min-height: 44px;
+  }
   .site-header__toggle {
     width: 36px;
     height: 42px;
@@ -797,7 +925,11 @@ html.lenis body {
   }
   .site-header__navigation a {
     min-height: 44px;
-    font-size: clamp(1.4rem, 6vw, 1.8rem);
+    font-size: 25px;
+  }
+  .site-header__navigation li:nth-child(4) a,
+  .site-header__navigation li:nth-child(5) a {
+    font-size: 22px;
   }
   .site-header__navigation .site-header__menu-booking {
     margin-top: 16px;
@@ -849,7 +981,8 @@ html.lenis body {
   filter: brightness(0) invert(93%) sepia(10%) saturate(340%);
 }
 
-.site-footer__navigation, .site-footer__contacts {
+.site-footer__navigation,
+.site-footer__contacts {
   border-left: 1px solid rgba(255, 246, 235, 0.3333333333);
   padding-left: clamp(24px, 4vw, 64px);
   display: flex;
@@ -920,7 +1053,8 @@ html.lenis body {
   .site-footer__brand img {
     width: min(68%, 240px);
   }
-  .site-footer__navigation, .site-footer__contacts {
+  .site-footer__navigation,
+  .site-footer__contacts {
     padding: 0;
     border: 0;
     gap: 9px;
@@ -2137,7 +2271,9 @@ html.lenis body {
   font-size: 0.95rem;
 }
 
-.booking__any, .booking__zoom, .booking__zone {
+.booking__any,
+.booking__zoom,
+.booking__zone {
   border: 1px solid var(--booking-wine);
   color: var(--booking-wine);
   border-radius: var(--radius-frame);
@@ -2151,17 +2287,22 @@ html.lenis body {
   margin-top: 24px;
 }
 
-.booking__any[aria-pressed=true], .booking__zone[aria-pressed=true], .booking__zoom[aria-pressed=true] {
+.booking__any[aria-pressed=true],
+.booking__zone[aria-pressed=true],
+.booking__zoom[aria-pressed=true] {
   background: var(--booking-wine);
   color: #fff6eb;
 }
 
 @media (hover: hover) {
-  .booking__any:hover, .booking__zone:hover, .booking__zoom:hover {
+  .booking__any:hover,
+  .booking__zone:hover,
+  .booking__zoom:hover {
     box-shadow: 0 3px 12px rgba(112, 16, 20, 0.1333333333);
   }
 }
-.booking__zones, .booking__quick {
+.booking__zones,
+.booking__quick {
   display: none;
 }
 
@@ -2224,7 +2365,8 @@ html.lenis body {
     overflow: hidden;
     border-radius: var(--radius-frame);
   }
-  .booking__plan[data-zone=fireplace], .booking__plan[data-zone=vip] {
+  .booking__plan[data-zone=fireplace],
+  .booking__plan[data-zone=vip] {
     max-width: min(100%, 290px);
   }
   .booking__table > span {
@@ -2301,13 +2443,16 @@ html.lenis body {
   margin-bottom: 12px;
 }
 
-.booking__filters label, .booking__form > label {
+.booking__filters label,
+.booking__form > label {
   display: grid;
   gap: 6px;
   font-size: 0.86rem;
 }
 
-.booking__filters input, .booking__filters select, .booking__form input:not([type=checkbox]) {
+.booking__filters input,
+.booking__filters select,
+.booking__form input:not([type=checkbox]) {
   width: 100%;
   min-width: 0;
   min-height: 44px;
@@ -2327,7 +2472,8 @@ html.lenis body {
   -webkit-appearance: none;
 }
 
-.booking__status, .booking__result {
+.booking__status,
+.booking__result {
   font-size: 0.84rem;
   margin-bottom: 14px;
   color: var(--booking-wine);
@@ -2349,7 +2495,8 @@ html.lenis body {
   color: #254c31;
 }
 
-.booking__receipt[data-state=CANCELLED], .booking__receipt[data-state=UNAVAILABLE] {
+.booking__receipt[data-state=CANCELLED],
+.booking__receipt[data-state=UNAVAILABLE] {
   background: #fae7e5;
   border-color: #e4bfb9;
   color: #7d332c;
@@ -2403,7 +2550,8 @@ html.lenis body {
   white-space: normal;
 }
 
-.booking__submit:disabled, .booking__any:disabled {
+.booking__submit:disabled,
+.booking__any:disabled {
   opacity: 0.48;
   cursor: not-allowed;
 }
@@ -2413,7 +2561,8 @@ html.lenis body {
     grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr) minmax(0, 0.8fr);
     gap: 6px;
   }
-  .booking__filters input, .booking__filters select {
+  .booking__filters input,
+  .booking__filters select {
     font-size: 0.8rem;
     padding-left: 6px;
   }
@@ -2646,20 +2795,14 @@ html.lenis body {
 :root {
   --photo-depth-shadow: 0 6px 12px #3623151c, 0 15px 25px -8px #3623153d;
   --title-depth-shadow:
-    -.014em .014em 0 #651217,
-    -.028em .028em 0 #5c1014,
-    -.042em .042em 0 #520d12,
-    -.056em .056em 0 #490b10,
-    -.09em .12em .10em #56201650,
-    -.18em .23em .23em #40231630;
+    -0.014em 0.014em 0 #651217, -0.028em 0.028em 0 #5c1014,
+    -0.042em 0.042em 0 #520d12, -0.056em 0.056em 0 #490b10,
+    -0.09em 0.12em 0.1em #56201650, -0.18em 0.23em 0.23em #40231630;
   --hero-depth-shadow:
-    -.014em .014em 0 #c9b9a0,
-    -.028em .028em 0 #c0aa8d,
-    -.042em .042em 0 #b29b7d,
-    -.056em .056em 0 #a88b6d,
-    -.070em .070em 0 #90765c,
-    -.12em .15em .12em #160e0ab0,
-    -.22em .28em .30em #100b0790;
+    -0.014em 0.014em 0 #c9b9a0, -0.028em 0.028em 0 #c0aa8d,
+    -0.042em 0.042em 0 #b29b7d, -0.056em 0.056em 0 #a88b6d,
+    -0.07em 0.07em 0 #90765c, -0.12em 0.15em 0.12em #160e0ab0,
+    -0.22em 0.28em 0.3em #100b0790;
 }
 
 .hero__title {
@@ -2719,17 +2862,28 @@ html.lenis body {
   }
 }
 @media (forced-colors: active) {
-  .hero__title, .about__title, .menu__title, .events__title,
-  .booking__title, .contacts__title, .menu__card-title,
-  .hero-event__title, .event-card__title, .booking__summary h3 {
+  .hero__title,
+  .about__title,
+  .menu__title,
+  .events__title,
+  .booking__title,
+  .contacts__title,
+  .menu__card-title,
+  .hero-event__title,
+  .event-card__title,
+  .booking__summary h3 {
     text-shadow: none;
   }
-  .menu__card, .event-card__visual, .booking__viewport,
-  .booking__photo img, .about__photo::after {
+  .menu__card,
+  .event-card__visual,
+  .booking__viewport,
+  .booking__photo img,
+  .about__photo::after {
     box-shadow: none;
   }
 }
-.events__filters, .events__pagination {
+.events__filters,
+.events__pagination {
   display: flex;
   flex-wrap: wrap;
   gap: 12px 24px;
@@ -2742,7 +2896,8 @@ html.lenis body {
   margin-bottom: 0;
 }
 
-.events__filters a, .events__pagination a {
+.events__filters a,
+.events__pagination a {
   color: var(--events-heading);
   font: 500 1.25rem/1.3 var(--font-display);
   text-decoration: none;
@@ -2757,8 +2912,10 @@ html.lenis body {
   color: var(--events-bg);
 }
 
-.events__filters a:hover, .events__pagination a:hover,
-.events__filters a:focus-visible, .events__pagination a:focus-visible {
+.events__filters a:hover,
+.events__pagination a:hover,
+.events__filters a:focus-visible,
+.events__pagination a:focus-visible {
   box-shadow: 0 0 0 1px var(--events-heading);
 }
 

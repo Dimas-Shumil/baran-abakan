@@ -36,8 +36,11 @@
           <span class="site-header__booking-full">Book a table</span>
           <span class="site-header__booking-short">Book table</span>
         </a>
-        <div class="site-header__languages" aria-label="Language">
-          <a href="/" lang="ru" hreflang="ru">RU</a><span aria-hidden="true">/</span><a href="/en/" lang="en" hreflang="en" aria-current="page">EN</a>
+        <div class="site-header__languages" data-language-switch>
+          <button class="site-header__language-toggle" type="button" aria-label="Language: EN" aria-expanded="false" aria-controls="header-language-options" data-language-toggle>EN</button>
+          <div class="site-header__language-options" id="header-language-options" aria-label="Language" data-language-options>
+            <a href="/" lang="ru" hreflang="ru">RU</a><span aria-hidden="true">/</span><a href="/en/" lang="en" hreflang="en" aria-current="page">EN</a>
+          </div>
         </div>
         <button class="site-header__toggle" type="button" aria-expanded="false" aria-controls="header-navigation" aria-label="Open navigation" data-header-toggle data-label-open="Open navigation" data-label-close="Close navigation">
           <span aria-hidden="true"></span><span aria-hidden="true"></span><span aria-hidden="true"></span>

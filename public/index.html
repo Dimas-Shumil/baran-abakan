@@ -42,8 +42,11 @@
             <span class="site-header__booking-full">Забронировать стол</span>
             <span class="site-header__booking-short">Бронь стола</span>
           </a>
-          <div class="site-header__languages" aria-label="Выбор языка">
-            <a href="/" lang="ru" hreflang="ru" aria-current="page">RU</a><span aria-hidden="true">/</span><a href="/en/" lang="en" hreflang="en">EN</a>
+          <div class="site-header__languages" data-language-switch>
+            <button class="site-header__language-toggle" type="button" aria-label="Выбор языка: RU" aria-expanded="false" aria-controls="header-language-options" data-language-toggle>RU</button>
+            <div class="site-header__language-options" id="header-language-options" aria-label="Выбор языка" data-language-options>
+              <a href="/" lang="ru" hreflang="ru" aria-current="page">RU</a><span aria-hidden="true">/</span><a href="/en/" lang="en" hreflang="en">EN</a>
+            </div>
           </div>
           <button class="site-header__toggle" type="button" aria-expanded="false" aria-controls="header-navigation" aria-label="Открыть навигацию" data-header-toggle data-label-open="Открыть навигацию" data-label-close="Закрыть навигацию">
             <span aria-hidden="true"></span><span aria-hidden="true"></span><span aria-hidden="true"></span>
