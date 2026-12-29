@@ -129,3 +129,5 @@ select:not([multiple]):not([size]),select:not([multiple])[size="1"] {
 @media(max-width:1300px){.analytics-metrics { grid-template-columns:repeat(2,minmax(0,1fr)); }}
 @media(max-width:600px){.analytics-toolbar > p { width:100%; margin:0; }.analytics-metrics { gap:8px; }.analytics-metric { padding:13px; }.analytics-chart { padding:14px; }.analytics-period { padding:9px 10px; min-height:44px; }}
 @media(max-width:350px){.analytics-metrics { grid-template-columns:1fr; }}
+[data-publications] .btn.danger { color: #963c3c; border-color: #e6bcbc; margin-inline-start: auto; }
+[data-publications] .btn.danger:hover:not(:disabled) { background: #f9e3e3; border-color: #c97b7b; }

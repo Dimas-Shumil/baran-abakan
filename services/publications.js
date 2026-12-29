@@ -177,6 +177,21 @@ function createPublicationService(client){
       return tx.publication.findUnique({where:{id},include});
     });}catch(e){mapError(e);}
   }
+  async function remove(id,input,employeeId){
+    id=uuid(id);
+    keys(input,['version']);
+    const version=revision(input.version);
+    try{return await client.$transaction(async tx=>{
+      const old=await tx.publication.findUnique({where:{id},select:{version:true}});
+      if(!old)missing();
+      if(old.version!==version)conflict('Запись уже изменена. Обновите список.');
+      const result=await tx.publication.deleteMany({where:{id,version}});
+      if(result.count!==1)conflict('Запись уже изменена. Обновите список.');
+      // Переводы удаляются каскадно. Общие изображения сохраняются.
+      await audit(tx,employeeId,'PUBLICATION_DELETED',id);
+      return {id};
+    });}catch(e){mapError(e);}
+  }
   async function publicList(type,query,now=new Date(),nearest=false){
     const {locale,page,limit,skip}=publicQuery(query,nearest);
     const where={...visibleWhere(now,type),translations:{some:{locale,slug:{not:null},title:{not:''},description:{not:''}}}};
@@ -201,6 +216,6 @@ function createPublicationService(client){
     const alternate=publicRecord(row,locale==='RU'?'EN':'RU');
     return {data,alternate};
   }
-  return {get,list,create,mutate,publicList,publicGet,publicBySlug};
+  return {get,list,create,mutate,remove,publicList,publicGet,publicBySlug};
 }
 module.exports={types,images,PublicationError,createPublicationService,content,validateState,visibleWhere,publicRecord,adminQuery,publicQuery,date,mergeTranslations};

@@ -91,6 +91,42 @@ test('PostgreSQL publications: HTTP roles, CSRF, translations, scheduling, confl
     assert.equal((await service.get(incomplete.id)).status,'DRAFT');
     assert.equal(await db.client.adminAuditEvent.count({where:{objectId:incomplete.id}}),1);
     await assert.rejects(db.client.publication.update({where:{id:incomplete.id},data:{visibleFrom:until,visibleUntil:future}}));
+    // Удаление всех трёх типов и состояний; действующая версия обязательна.
+    const republished=await request(path+'/'+row.id+'/publish',{auth:owner,method:'POST',body:{version:restore.json.data.version}});
+    assert.equal(republished.status,200);
+    const remove=(id,version,auth,options={})=>request(path+'/'+id,{method:'DELETE',auth,body:{version},...options});
+    const version=republished.json.data.version;
+    assert.equal((await remove(row.id,version,undefined)).status,401);
+    assert.equal((await remove(row.id,version,admin)).status,403);
+    assert.equal((await remove(row.id,version,owner,{csrf:false})).status,403);
+    assert.equal((await remove(row.id,version,owner,{originValue:'https://evil.example'})).status,403);
+    assert.equal((await remove(row.id,version-1,manager)).status,409);
+    assert.equal((await remove(row.id,0,manager)).status,400);
+    assert.equal((await request(detail)).status,200);
+    const deleted=await remove(row.id,version,manager);
+    assert.equal(deleted.status,200,deleted.raw);
+    assert.deepEqual(deleted.json.data,{id:row.id});
+    assert.equal((await request(detail)).status,404);
+    assert.equal((await request(path+'/'+row.id,{auth:owner})).status,404);
+    assert.equal((await remove(row.id,version,manager)).status,404);
+    assert.equal((await request('/api/v1/news?locale=ru')).json.data.some(x=>x.id===row.id),false);
+    await assert.rejects(service.publicBySlug('NEWS',translations.RU.slug,'RU'),{status:404});
+    const archived=await service.mutate(incomplete.id,{version:1},employees[0].id,'archive');
+    assert.equal((await remove(incomplete.id,archived.version,owner)).status,200);
+    const scheduledVersion=(await service.get(scheduled.id)).version;
+    const concurrent=await Promise.all([remove(scheduled.id,scheduledVersion,owner),remove(scheduled.id,scheduledVersion,manager)]);
+    assert.equal(concurrent.filter(r=>r.status===200).length,1);
+    assert.ok([404,409].includes(concurrent.find(r=>r.status!==200).status));
+    for(const id of [row.id,scheduled.id,incomplete.id]){
+      assert.equal(await db.client.publication.count({where:{id}}),0);
+      assert.equal(await db.client.publicationTranslation.count({where:{publicationId:id}}),0);
+      const deletion=await db.client.adminAuditEvent.findMany({where:{objectId:id,action:'PUBLICATION_DELETED'}});
+      assert.equal(deletion.length,1);
+      assert.equal(deletion[0].objectType,'PUBLICATION');
+      assert.ok(employees.slice(0,2).some(e=>e.id===deletion[0].employeeId));
+    }
+    await assert.rejects(service.publicGet(scheduled.id,{},future),{status:404});
+
   }finally{
     if(server)await new Promise(r=>{server.close(r);server.closeAllConnections();});
     if(sessionIds.size)await db.client.adminSession.deleteMany({where:{id:{in:[...sessionIds]}}});

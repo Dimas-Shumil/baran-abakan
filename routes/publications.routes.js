@@ -38,7 +38,8 @@ function mountAdminPublications(router,client,authenticate){
   router.all(prefix+'/images',methodGuard('GET, HEAD'));
   router.get(prefix+'/:id',wrap(async(req,res)=>res.json({data:await service.get(req.params.id)})));
   router.patch(prefix+'/:id',...body,wrap(async(req,res)=>res.json({data:await service.mutate(req.params.id,req.body,req.employee.id,'edit')})));
-  router.all(prefix+'/:id',methodGuard('GET, HEAD, PATCH'));
+  router.delete(prefix+'/:id',...body,wrap(async(req,res)=>res.json({data:await service.remove(req.params.id,req.body,req.employee.id)})));
+  router.all(prefix+'/:id',methodGuard('GET, HEAD, PATCH, DELETE'));
   for(const action of ['publish','archive','restore']){
     const url=prefix+'/:id/'+action;
     router.post(url,...body,wrap(async(req,res)=>res.json({data:await service.mutate(req.params.id,req.body,req.employee.id,action)})));

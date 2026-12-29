@@ -1598,3 +1598,13 @@ select:not([multiple]):not([size]), select:not([multiple])[size="1"] {
     grid-template-columns: 1fr;
   }
 }
+[data-publications] .btn.danger {
+  color: #963c3c;
+  border-color: #e6bcbc;
+  margin-inline-start: auto;
+}
+
+[data-publications] .btn.danger:hover:not(:disabled) {
+  background: #f9e3e3;
+  border-color: #c97b7b;
+}

@@ -88,7 +88,7 @@ select:not([multiple])[size='1'] {
   }
 }
 .draft-section h2 {
-  font: 700 2.2rem/1.15 var(--font-heading);
+  font: 700 var(--section-title-size, 2.2rem)/1.12 var(--font-heading);
   text-transform: uppercase;
   margin-bottom: 12px;
 }

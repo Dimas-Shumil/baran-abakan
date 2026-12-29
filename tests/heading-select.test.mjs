@@ -42,3 +42,21 @@ test('универсальные списки сохраняют нативно�
   assert.match(js, /aria-activedescendant/);
   assert.match(js, /key === 'Escape'/);
 });
+
+test('заголовки всех секций главной используют размер афиши на любом экране', async () => {
+  const scss = (await file('site/styles/main.scss')).toString();
+  const base = (await file('site/styles/base/_base.scss')).toString();
+  const css = (await file('site/css/main.css')).toString();
+  const min = (await file('site/css/main.min.css')).toString();
+  assert.match(scss, /--section-title-size:\s*clamp\(3rem, 5\.7vw, 6\.7rem\)/);
+  assert.match(scss, /@media \(max-width: 600px\)\s*\{\s*:root\s*\{\s*--section-title-size:\s*clamp\(2\.15rem, 8\.8vw, 4rem\)/);
+  for (const selector of ['about__title', 'menu__title', 'events__title', 'booking__title', 'contacts__title']) {
+    assert.match(scss, new RegExp('\\.' + selector + '\\s*\\{[^}]*font: 700 var\\(--section-title-size\\)/1\\.12 var\\(--font-heading\\)'));
+    assert.doesNotMatch(scss, new RegExp('\\.' + selector + '\\s*\\{[^}]*font-size:'));
+    for (const output of [css, min]) {
+      assert.match(output, new RegExp('\\.' + selector + '\\s*\\{[^}]*font:\\s*700 var\\(--section-title-size\\)\\s*/\\s*1\\.12 var\\(--font-heading\\)'));
+    }
+  }
+  assert.match(base, /\.draft-section h2\s*\{[^}]*font: 700 var\(--section-title-size, 2\.2rem\)/);
+  assert.doesNotMatch(scss, /\.hero__title\s*\{[^}]*--section-title-size/);
+});

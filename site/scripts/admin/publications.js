@@ -149,6 +149,14 @@ export function initPublications(main,signal){
     if(row.id&&row.status==='DRAFT')actions.append(button('Опубликовать',()=>transition('publish','Опубликовать сохранённую версию? Несохранённые изменения формы не попадут в публикацию.')));
     if(row.id&&!archived)actions.append(button('В архив',()=>transition('archive','Переместить сохранённую запись в архив?')));
     if(archived)actions.append(button('Восстановить в черновик',()=>transition('restore','Восстановить запись в черновик?')));
+    if(row.id){
+      const remove=button('Удалить',()=>{
+        if(!confirm('Удалить публикацию навсегда? Она исчезнет с сайта, восстановить её будет нельзя.'))return;
+        perform(()=>request('/'+row.id,{method:'DELETE',data:{version:row.version},signal}),'Публикация удалена.');
+      });
+      remove.classList.add('danger');
+      actions.append(remove);
+    }
     form.append(actions);
     if(archived)for(const control of form.querySelectorAll('input,textarea,select'))control.disabled=true;
     let busy=false;
