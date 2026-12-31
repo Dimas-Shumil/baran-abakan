@@ -13,7 +13,10 @@ export async function initHeroEvent(root, { fetchEvents, locale }) {
     if (!event) return;
     heading.textContent = event.title?.[locale] ?? event.title?.ru ?? '';
     const link = root.querySelector('.hero-event__details');
-    if (link && event.slug) link.href = (locale === 'en' ? '/en/events/' : '/events/') + encodeURIComponent(event.slug);
+    if (link) {
+      link.href = event.slug ? (locale === 'en' ? '/en/events/' : '/events/') + encodeURIComponent(event.slug) : '#events';
+      link.setAttribute('aria-label', (locale === 'en' ? 'Learn more: ' : 'Подробнее: ') + heading.textContent);
+    }
     const values = remainingTime(event.startAt);
     const unitLabels = locale === 'en' ? ['days', 'hours', 'minutes'] : ['дней', 'часов', 'минут'];
     root.querySelector('[role=timer]').setAttribute('aria-label', [values.days, values.hours, values.minutes].map((value, i) => value + ' ' + unitLabels[i]).join(', '));

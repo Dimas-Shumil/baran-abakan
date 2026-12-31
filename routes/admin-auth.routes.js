@@ -83,6 +83,8 @@ function adminAuthRoutes(root,config,client) {
   const body = [express.urlencoded({extended:false,limit:'4kb',parameterLimit:5}),express.json({limit:'4kb',strict:true})];
   const audit = (action,employeeId=null)=>client.adminAuditEvent.create({data:{action,employeeId}});
   router.get('/site/css/admin/admin.css',guard,(req,res)=>res.sendFile('site/css/admin/admin.css',{root,dotfiles:'deny'}));
+  // Публичный скрипт только для локального переключения видимости пароля, без доступа к сессии.
+  router.get('/site/scripts/admin/auth-login.js',guard,(req,res)=>res.sendFile('site/scripts/admin/auth-login.js',{root,dotfiles:'deny'}));
   router.get('/site/scripts/admin/auth-shell.js',guard,sessions.middleware,authenticate,(req,res)=>res.sendFile('site/scripts/admin/auth-shell.js',{root,dotfiles:'deny'}));
   router.get('/admin/login',lookup,limitIssuance,async(req,res)=>{
     if(req.employee)return res.redirect(303,'/admin');

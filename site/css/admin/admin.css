@@ -1608,3 +1608,63 @@ select:not([multiple]):not([size]), select:not([multiple])[size="1"] {
   background: #f9e3e3;
   border-color: #c97b7b;
 }
+
+.login-password {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+}
+
+.login-password__field {
+  position: relative;
+}
+
+.login-password__toggle:not([hidden]) {
+  position: absolute;
+  inset: 0 2px 0 auto;
+  width: 44px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  background: transparent;
+  border: 0;
+  border-radius: 6px;
+  color: var(--muted);
+  cursor: pointer;
+}
+
+.login-password__toggle[hidden], .login-password__toggle svg[hidden] {
+  display: none;
+}
+
+.login-password__toggle:hover {
+  color: var(--accent);
+}
+
+.login-password__toggle:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -3px;
+}
+
+.login-password__field input {
+  min-height: 44px;
+  padding-right: 52px;
+}
+
+.login-password__field input::-ms-reveal {
+  display: none;
+}
+
+.login-back {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  margin-top: 10px;
+  color: var(--muted);
+  font-weight: 600;
+}
+
+.login-back:hover {
+  color: var(--accent);
+}

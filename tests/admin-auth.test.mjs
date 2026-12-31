@@ -95,6 +95,18 @@ test('Real auth gates HTML and assets, rotates session/CSRF, enforces roles and 
   assert.equal((await f.request('/admin')).headers.get('location'),'/admin/login');
   assert.equal((await f.request('/site/scripts/admin/main.js')).status,404);
   assert.equal((await f.request('/site/scripts/admin/auth-shell.js')).status,401);
+  const loginPage=await f.request('/admin/login');
+  assert.equal(loginPage.status,200);
+  const html=await loginPage.text();
+  assert.match(html,/href="\/"[^>]*>Вернуться на сайт/);
+  assert.match(html,/name="password" type="password" autocomplete="current-password"/);
+  assert.match(html,/type="button"[^>]*data-password-toggle[^>]*hidden/);
+  assert.match(html,/src="\/site\/scripts\/admin\/auth-login\.js"/);
+  const loginScript=await f.request('/site/scripts/admin/auth-login.js');
+  assert.equal(loginScript.status,200);
+  assert.match(loginScript.headers.get('cache-control'),/no-store/);
+  assert.equal((await f.request('/site/scripts/admin/auth-login.js',{headers:{Host:'evil.example'}})).status,403);
+
   assert.equal((await f.request('/admin-pages/auth-shell.html')).status,404);
   assert.equal((await f.request('/api/v1/admin/auth/session')).status,401);
   assert.equal((await f.request('/admin',{headers:{Host:'evil.example'}})).status,403);
